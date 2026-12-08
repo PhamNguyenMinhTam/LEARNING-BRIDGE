@@ -1,4 +1,5 @@
 import { isDatabaseId } from '../../utils/identity.js';
+import { parseHttpUrl } from '../../utils/http-url.js';
 import { readPagination } from '../../utils/pagination.js';
 import { isGuideState } from './bridge-policy.js';
 
@@ -17,14 +18,7 @@ function text(max, required = false) {
 function officialUrl(value) {
   const url = text(2048)(value);
   if (url === null || url === undefined) return url;
-  const authority = /^https?:\/\/([^/?#]+)/i.exec(url)?.[1];
-  if (!authority || authority.includes('@') || /[\x00-\x20\x7f\\]/.test(url)) return undefined;
-  try {
-    const parsed = new URL(url);
-    return parsed.username || parsed.password ? undefined : url;
-  } catch {
-    return undefined;
-  }
+  return parseHttpUrl(url) ? url : undefined;
 }
 
 const guideFields = {

@@ -2,9 +2,10 @@ import { Router } from 'express';
 import { requireAuthentication } from '../../middleware/authenticate.js';
 import { requireRoles } from '../../middleware/authorize.js';
 import { requireCsrf } from '../../middleware/csrf.js';
+import { createResourcesRouter } from '../resources/resources.routes.js';
 import { createBridgesController } from './bridges.controller.js';
 
-export function createBridgesRouter({ session, authRepository, repository }) {
+export function createBridgesRouter({ session, authRepository, repository, resourcesRepository }) {
   const router = Router();
   const controller = createBridgesController(repository);
   router.use(session.requireSecure, session.load, requireAuthentication(authRepository, session.clearCookie),
@@ -18,5 +19,10 @@ export function createBridgesRouter({ session, authRepository, repository }) {
   router.put('/:guideId/requirements/order', requireCsrf, controller.reorderRequirements);
   router.patch('/:guideId/requirements/:requirementId', requireCsrf, controller.updateRequirement);
   router.delete('/:guideId/requirements/:requirementId', requireCsrf, controller.deleteRequirement);
+  if (resourcesRepository) {
+    router.use('/:guideId/resources', createResourcesRouter({
+      repository: resourcesRepository, bridgesRepository: repository
+    }));
+  }
   return router;
 }

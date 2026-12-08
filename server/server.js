@@ -7,6 +7,7 @@ import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config
 import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
+import { createResourcesRepository } from './modules/resources/resources.repository.js';
 import { createLessonsRepository } from './modules/lessons/lessons.repository.js';
 import { createSubjectsRepository } from './modules/subjects/subjects.repository.js';
 
@@ -99,6 +100,7 @@ try {
       instructorsRepository: createInstructorsRepository(pool),
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
+        resourcesRepository: createResourcesRepository(pool),
         lessonsRepository: createLessonsRepository(pool),
         subjectsRepository: createSubjectsRepository(pool)
       },

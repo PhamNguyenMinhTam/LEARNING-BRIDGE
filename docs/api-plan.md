@@ -42,13 +42,25 @@ All five endpoints require an active admin. Writes require CSRF. See the [instru
 
 Guide and requirement routes require an active instructor, and writes also require CSRF. See the [guide authoring API contract](guide-authoring.md).
 
+## Implemented resource authoring
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/bridges/:guideId/resources` | List safe metadata for an owned guide. |
+| `GET /api/bridges/:guideId/resources/:resourceId` | Read safe metadata for a resource in that guide. |
+| `POST /api/bridges/:guideId/resources` | Create an external link. |
+| `PATCH /api/bridges/:guideId/resources/:resourceId` | Update external link metadata. |
+| `DELETE /api/bridges/:guideId/resources/:resourceId` | Delete an unreferenced external link. |
+
+Only the instructor owner may use these routes. Writes require CSRF and an editable guide. See the [resource API contract](resource-management.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization and public selection. |
 | `/api/bridges` | Public guide discovery, coverage mappings, study steps, and self-check questions. |
-| `/api/resources` | Resource metadata and access-controlled file delivery |
+| Guide resources | PDF uploads, protected access, and file cleanup. |
 | `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |

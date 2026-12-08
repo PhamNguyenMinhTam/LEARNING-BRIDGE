@@ -19,7 +19,8 @@ export function createApiRouter({ checkDatabase, auth, instructorsRepository, au
     }
     if (authoring) {
       router.use('/bridges', createBridgesRouter({
-        session, authRepository: auth.repository, repository: authoring.bridgesRepository
+        session, authRepository: auth.repository, repository: authoring.bridgesRepository,
+        resourcesRepository: authoring.resourcesRepository
       }));
       router.use('/subjects', createSubjectsRouter({
         session, authRepository: auth.repository, ...authoring

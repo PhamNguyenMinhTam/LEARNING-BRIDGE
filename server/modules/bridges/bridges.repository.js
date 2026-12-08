@@ -60,28 +60,28 @@ async function asInstructor(pool, userId, write) {
   }
 }
 
+function edit(pool, userId, guideId, operation) {
+  return asInstructor(pool, userId, async (connection, actor) => {
+    const guide = await selectGuide(connection, guideId, true);
+    const denial = bridgeAccessDenial('edit', actor, guide);
+    if (denial) return { denial };
+    return operation(connection);
+  });
+}
+
+export function writeGuideChild(pool, userId, guideId, operation) {
+  return edit(pool, userId, guideId, async connection => {
+    const result = await operation(connection);
+    if (!result.denial) {
+      await connection.execute(
+        'UPDATE guides SET updated_at = UTC_TIMESTAMP(6) WHERE id = CAST(? AS UNSIGNED)', [guideId]
+      );
+    }
+    return result;
+  });
+}
+
 export function createBridgesRepository(pool) {
-  function edit(userId, guideId, operation) {
-    return asInstructor(pool, userId, async (connection, actor) => {
-      const guide = await selectGuide(connection, guideId, true);
-      const denial = bridgeAccessDenial('edit', actor, guide);
-      if (denial) return { denial };
-      return operation(connection);
-    });
-  }
-
-  function writeRequirements(userId, guideId, operation) {
-    return edit(userId, guideId, async connection => {
-      const result = await operation(connection);
-      if (!result.denial) {
-        await connection.execute(
-          'UPDATE guides SET updated_at = UTC_TIMESTAMP(6) WHERE id = CAST(? AS UNSIGNED)', [guideId]
-        );
-      }
-      return result;
-    });
-  }
-
   return {
     findAuthorizationGuide(guideId) {
       return selectGuide(pool, guideId);
@@ -136,7 +136,7 @@ export function createBridgesRepository(pool) {
     },
 
     update(userId, guideId, input) {
-      return edit(userId, guideId, async connection => {
+      return edit(pool, userId, guideId, async connection => {
         if (!await selectableLesson(connection, input.lessonId)) return { denial: 400, reason: 'lesson' };
         const fields = Object.entries(guideColumns).filter(([key]) => Object.hasOwn(input, key));
         await connection.execute(
@@ -152,19 +152,19 @@ export function createBridgesRepository(pool) {
     },
 
     insertRequirement(userId, guideId, input) {
-      return writeRequirements(userId, guideId, db => insertRequirement(db, guideId, input));
+      return writeGuideChild(pool, userId, guideId, db => insertRequirement(db, guideId, input));
     },
 
     updateRequirement(userId, guideId, id, input) {
-      return writeRequirements(userId, guideId, db => updateRequirement(db, guideId, id, input));
+      return writeGuideChild(pool, userId, guideId, db => updateRequirement(db, guideId, id, input));
     },
 
     deleteRequirement(userId, guideId, id) {
-      return writeRequirements(userId, guideId, db => deleteRequirement(db, guideId, id));
+      return writeGuideChild(pool, userId, guideId, db => deleteRequirement(db, guideId, id));
     },
 
     reorderRequirements(userId, guideId, ids) {
-      return writeRequirements(userId, guideId, db => reorderRequirements(db, guideId, ids));
+      return writeGuideChild(pool, userId, guideId, db => reorderRequirements(db, guideId, ids));
     }
   };
 }
