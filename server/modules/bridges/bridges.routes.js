@@ -4,8 +4,9 @@ import { requireRoles } from '../../middleware/authorize.js';
 import { requireCsrf } from '../../middleware/csrf.js';
 import { createResourcesRouter } from '../resources/resources.routes.js';
 import { createBridgesController } from './bridges.controller.js';
+import { createCoverageRouter } from './coverage.routes.js';
 
-export function createBridgesRouter({ session, authRepository, repository, resourcesRepository, pdf }) {
+export function createBridgesRouter({ session, authRepository, repository, resourcesRepository, coverageRepository, pdf }) {
   const router = Router();
   const controller = createBridgesController(repository);
   router.use(session.requireSecure, session.load, requireAuthentication(authRepository, session.clearCookie),
@@ -24,5 +25,6 @@ export function createBridgesRouter({ session, authRepository, repository, resou
       repository: resourcesRepository, bridgesRepository: repository, pdf
     }));
   }
+  if (coverageRepository) router.use('/:guideId', createCoverageRouter(coverageRepository));
   return router;
 }

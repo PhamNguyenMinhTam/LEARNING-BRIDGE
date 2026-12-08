@@ -75,7 +75,7 @@ function edit(pool, userId, guideId, operation, beforeCommit) {
 export function writeGuideChild(pool, userId, guideId, operation, beforeCommit) {
   return edit(pool, userId, guideId, async connection => {
     const result = await operation(connection);
-    if (!result.denial) {
+    if (!result.denial && result.changed !== false) {
       await connection.execute(
         'UPDATE guides SET updated_at = UTC_TIMESTAMP(6) WHERE id = CAST(? AS UNSIGNED)', [guideId]
       );

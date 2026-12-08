@@ -7,6 +7,7 @@ import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config
 import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
+import { createCoverageRepository } from './modules/bridges/coverage.repository.js';
 import { createResourcesRepository } from './modules/resources/resources.repository.js';
 import { createPdfStorage } from './modules/resources/pdf-storage.js';
 import { createLessonsRepository } from './modules/lessons/lessons.repository.js';
@@ -119,6 +120,7 @@ try {
       instructorsRepository: createInstructorsRepository(pool),
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
+        coverageRepository: createCoverageRepository(pool),
         resourcesRepository: createResourcesRepository(pool, storage),
         pdf: { storage, maxBytes: config.pdfMaxBytes },
         lessonsRepository: createLessonsRepository(pool),

@@ -33,4 +33,4 @@ Only `draft` and `changes_requested` accept edits. Writes lock and recheck the a
 
 Invalid input, lesson selection, or reorder sets return 400. Missing authentication returns 401 and an incompatible role returns 403. Missing or non-owned guides and mismatched requirement IDs return 404. Noneditable states, referenced deletions, and the requirement limit return 409. Database failures use the generic infrastructure response. The existing schema is sufficient.
 
-External resources, uploads, coverage mappings, study steps, self-check authoring, public discovery, review transitions, and UI integration remain separate work.
+[Resource management](resource-management.md), [PDF storage](file-storage.md), and [pair-level coverage](coverage-mappings.md) are documented separately. Delete existing mappings explicitly before deleting a referenced requirement. Study steps, self-check authoring, public discovery, review transitions, and UI integration remain separate work.

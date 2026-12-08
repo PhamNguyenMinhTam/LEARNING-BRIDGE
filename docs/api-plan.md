@@ -56,12 +56,23 @@ Guide and requirement routes require an active instructor, and writes also requi
 
 Only the instructor owner may use the nested authoring routes. Writes require CSRF and an editable guide. See the [resource API contract](resource-management.md) and [file storage](file-storage.md).
 
+## Implemented coverage mappings
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/bridges/:guideId/coverage-mappings` | List explicit assessment records. |
+| `PUT /api/bridges/:guideId/coverage-mappings/:requirementId/:resourceId` | Create or replace a same-guide pair. |
+| `DELETE /api/bridges/:guideId/coverage-mappings/:requirementId/:resourceId` | Remove a pair while preserving both children. |
+| `GET /api/bridges/:guideId/coverage-matrix` | Read a consistent snapshot of requirements, resources, and mappings. |
+
+See the [coverage mapping API](coverage-mappings.md) for validation and absent-pair semantics.
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization and public selection. |
-| `/api/bridges` | Public guide discovery, coverage mappings, study steps, and self-check questions. |
+| `/api/bridges` | Public guide discovery, study steps, and self-check questions. |
 | `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
