@@ -4,7 +4,7 @@ import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
 const pair = `guide_id = CAST(? AS UNSIGNED) AND requirement_id = CAST(? AS UNSIGNED)
   AND resource_id = CAST(? AS UNSIGNED)`;
 
-async function listMappings(db, guideId) {
+export async function listMappings(db, guideId) {
   const [rows] = await db.execute(
     `SELECT CAST(m.requirement_id AS CHAR) AS requirementId, CAST(m.resource_id AS CHAR) AS resourceId,
             m.coverage_level AS coverageLevel, m.reading_location AS readingLocation, m.explanation

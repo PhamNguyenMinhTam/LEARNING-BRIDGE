@@ -80,6 +80,18 @@ See the [coverage mapping API](coverage-mappings.md) for validation and absent-p
 
 The existing requirement PATCH supports [manual summaries and optional supplements](study-plans.md).
 
+## Implemented self-check, preview, and readiness
+
+| Method and path | Behavior |
+| --- | --- |
+| GET and POST under /api/bridges/:guideId/self-check-questions | List or append questions. |
+| PATCH and DELETE under /api/bridges/:guideId/self-check-questions/:questionId | Update or delete a scoped question. |
+| PUT /api/bridges/:guideId/self-check-questions/order | Set the complete question order. |
+| GET /api/bridges/:guideId/preview | Read the full owner preview. |
+| GET /api/bridges/:guideId/readiness | Validate guide structure and status eligibility. |
+
+See [self-check authoring](self-check-questions.md) and [owner preview and readiness](guide-readiness.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |

@@ -7,6 +7,12 @@ import { fileURLToPath } from 'node:url';
 export const storageRoot = fileURLToPath(new URL('../../../storage/', import.meta.url));
 const keyPattern = /^[a-f0-9]{48}\.pdf$/;
 
+export function isPdfStorageKey(key) {
+  return typeof key === 'string' && key.length === 52 && keyPattern.test(key);
+}
+
+class InvalidStoredFileError extends Error {}
+
 export function newStorageKey() {
   return randomBytes(24).toString('hex') + '.pdf';
 }
@@ -26,7 +32,7 @@ export function createPdfStorage(root = storageRoot) {
   let acceptingUploads = true;
 
   function pathFor(kind, key) {
-    if (typeof key !== 'string' || key.length !== 52 || !keyPattern.test(key)) {
+    if (!isPdfStorageKey(key)) {
       throw new Error('Invalid generated storage key.');
     }
     const directory = directories[kind];
@@ -35,7 +41,7 @@ export function createPdfStorage(root = storageRoot) {
     return path;
   }
 
-  return {
+  const storage = {
     beginUpload() {
       if (!acceptingUploads) return null;
       const { promise, resolve } = Promise.withResolvers();
@@ -73,17 +79,34 @@ export function createPdfStorage(root = storageRoot) {
     async openFile(kind, key) {
       const path = pathFor(kind, key);
       const initial = await lstat(path);
-      if (!initial.isFile()) throw new Error('Invalid stored file.');
+      if (!initial.isFile()) throw new InvalidStoredFileError('Invalid stored file.');
       const handle = await open(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const stat = await handle.stat();
         if (!stat.isFile() || stat.dev !== initial.dev || stat.ino !== initial.ino) {
-          throw new Error('Stored file changed while opening.');
+          throw new InvalidStoredFileError('Stored file changed while opening.');
         }
         return { handle, stat };
       } catch (error) {
         await handle.close();
         throw error;
+      }
+    },
+    async checkStoredPdf(key, expectedSize) {
+      // A missing or unavailable storage root is infrastructure failure.
+      if (!(await lstat(directories.final)).isDirectory()) throw new Error('PDF directory unavailable.');
+      let file;
+      try {
+        file = await storage.openFile('final', key);
+      } catch (error) {
+        if (error.code === 'ENOENT') return 'missing';
+        if (error instanceof InvalidStoredFileError) return 'invalid';
+        throw error;
+      }
+      try {
+        return String(file.stat.size) === String(expectedSize) ? 'ok' : 'invalid';
+      } finally {
+        await file.handle.close();
       }
     },
     async remove(kind, key) {
@@ -109,6 +132,7 @@ export function createPdfStorage(root = storageRoot) {
       return keys;
     }
   };
+  return storage;
 }
 
 export async function removeSafely(storage, kind, key) {

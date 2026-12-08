@@ -32,4 +32,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 6.3 — Self-Check Questions, Full Guide Preview, and Submission-Readiness Validation**.
+- [Self-check authoring](docs/self-check-questions.md) and [owner preview and readiness](docs/guide-readiness.md)
+
+The next task is **Step 7.1 — Submit Guides and Request Revisions**.

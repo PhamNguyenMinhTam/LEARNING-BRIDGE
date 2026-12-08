@@ -23,7 +23,7 @@ function acceptableHost(hostname) {
     && name.split('.').every(label => dnsLabel.test(label));
 }
 
-function externalUrl(value) {
+export function readExternalResourceUrl(value) {
   if (typeof value !== 'string' || /\p{Cc}/u.test(value)) return undefined;
   const url = value.trim();
   if ([...url].length > 2048) return undefined;
@@ -43,7 +43,7 @@ function text(max, optional = true) {
 const fields = {
   title: text(240, false),
   description: text(8000),
-  externalUrl,
+  externalUrl: readExternalResourceUrl,
   attribution: text(8000),
   rightsDeclaration: text(8000),
   resourceRole: value => ['main_alternative', 'supplementary'].includes(value) ? value : undefined,

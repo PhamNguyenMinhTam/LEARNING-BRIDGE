@@ -50,6 +50,6 @@ The combined plan reads all components from a read-only repeatable-read snapshot
 | `STEP_RESOURCE_NOT_MAPPED` | The step's resource has no mapping. |
 | `STEP_RESOURCE_NOT_COVERING` | The step's resource is mapped only as not covered. |
 
-A valid database reference establishes identity. Eligibility and summary issues describe draft completeness. The instructor remains responsible for academic correctness. The plan is limited to these components, and an empty issue list does not establish publication readiness. Future submission validation must reject a study path using resources without at least one covered or partial mapping.
+A valid database reference establishes identity. Eligibility and summary issues describe draft completeness. The instructor remains responsible for academic correctness. The plan is limited to these components, and an empty issue list does not establish publication readiness. [Guide readiness](guide-readiness.md) reuses these checks and blocks study steps using resources without at least one covered or partial mapping.
 
 Writes use the acting-account and parent-guide locks, scope associations to the guide, and touch its content timestamp in the same transaction. Deleting a step preserves all resources, mappings, and summaries. A resource referenced by a step or supplement still returns 409 when deleted. Requirements remain protected by mappings and self-check references.

@@ -15,7 +15,7 @@ const byId = `${inGuide} AND id = CAST(? AS UNSIGNED)`;
 const qualifyingMapping = `EXISTS (SELECT 1 FROM coverage_mappings AS m
   WHERE m.guide_id = r.guide_id AND m.resource_id = r.id AND m.coverage_level IN ('covered', 'partial'))`;
 
-async function listSteps(db, guideId) {
+export async function listSteps(db, guideId) {
   const [rows] = await db.execute(
     `SELECT ${projection} FROM study_steps WHERE ${inGuide} ORDER BY position`, [guideId]
   );
@@ -44,11 +44,11 @@ function moveSteps(db, guideId, current, ids) {
   ));
 }
 
-function planIssues(requirements, steps, resources) {
+export function planIssues(requirements, steps, resources) {
   const issues = [];
   for (const row of requirements) {
     const context = { requirementId: row.id };
-    if (row.gapStatus === null) issues.push({
+    if (!['none', 'unresolved'].includes(row.gapStatus)) issues.push({
       code: 'REQUIREMENT_NOT_ASSESSED', message: 'Record an overall gap status.', ...context
     });
     if (!row.overallAssessment?.trim()) issues.push({
