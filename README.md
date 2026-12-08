@@ -9,12 +9,14 @@ Phase 1 serves one organization and pilots one subject. Learners browse publicly
 | Directory | Responsibility |
 | --- | --- |
 | `public/` | Minimal HTML documents and placeholders for plain CSS and JavaScript, organized by role |
-| `server/` | Placeholders for the planned Node.js and Express application, ES modules, and domain routes |
+| `server/` | Express startup, MySQL connectivity, health routes, and future domain route placeholders |
 | `storage/uploads/` | Private location for future uploads |
 | `docs/` | Phase 1 requirements, planning, and an illustrative guide |
 | `database/` | MySQL schema, development-only seed, read-only verification queries, and setup instructions |
 
-The application is still a structural skeleton. The Phase 1 MySQL schema can be loaded independently. Dependency manifests, lockfiles, and application startup tooling are intentionally omitted.
+The application foundation serves the existing static placeholders and exposes HTTP liveness and MySQL connectivity readiness. Use Node.js 24 LTS (24.10.0 or later in the 24.x line), MySQL 8.0.16 or later, and a locally configured database account.
+
+Run `npm install`, create a local `.env` from `.env.example`, and fill in the connection settings. Then run `npm run dev` or `npm start`. See the [local development guide](docs/local-development.md) for configuration, troubleshooting, and checks. Schema and seed setup is manual.
 
 ## Phase 1 requirements
 
@@ -25,4 +27,4 @@ The application is still a structural skeleton. The Phase 1 MySQL schema can be 
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 3 — Initialize Express and connect MySQL**.
+The next task is **Step 4.1 — Instructor/Admin Login and Logout**.

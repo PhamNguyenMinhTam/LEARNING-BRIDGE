@@ -1,6 +1,6 @@
 # Architecture
 
-One Node.js application will use Express and ES modules. Express will serve plain HTML, CSS, and JavaScript from `public/` and mount the API under `/api`. MySQL will provide persistence.
+One Node.js application uses Express and ES modules. Express serves static files from `public/` and mounts the API under `/api`. A MySQL pool supports startup and readiness connectivity checks. Business persistence is planned for later steps.
 
 Frontend pages and page scripts are organized into learner, instructor, admin, and sign-in areas. Shared assets belong in `public/assets/`. These folders describe intended audiences. The backend will enforce authentication, role permissions, ownership, and publication visibility.
 

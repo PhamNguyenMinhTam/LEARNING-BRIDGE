@@ -1,0 +1,19 @@
+{
+  "name": "learning-bridge",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^24.10.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "dev": "node --watch --env-file-if-exists=.env server/server.js",
+    "check": "node scripts/check-syntax.js",
+    "test": "node --test test/foundation.test.js"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "mysql2": "^3.26.1"
+  }
+}

@@ -3,6 +3,7 @@ node_modules/
 coverage/
 test-results/
 *.log
+.node_repl_history
 
 # Local configuration
 .env

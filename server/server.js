@@ -1,1 +1,102 @@
-// Start the HTTP server once the application is initialized.
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { createApp } from './app.js';
+import { ConfigError, readConfig } from './config/env.js';
+import { checkDatabase, closePool, createPool } from './config/database.js';
+
+let pool;
+let server;
+let shuttingDown = false;
+
+async function shutdown(exitCode) {
+  if (shuttingDown) return;
+  shuttingDown = true;
+  process.exitCode = exitCode;
+
+  const hardDeadline = setTimeout(() => {
+    console.error('Shutdown did not complete in time.');
+    process.exit(1);
+  }, 8000);
+  hardDeadline.unref();
+
+  try {
+    if (server?.listening) {
+      const drainDeadline = setTimeout(() => server.closeAllConnections(), 5000);
+      try {
+        await new Promise((resolve, reject) => {
+          server.close(error => error ? reject(error) : resolve());
+        });
+      } finally {
+        clearTimeout(drainDeadline);
+      }
+    }
+  } catch {
+    console.error('Could not close the HTTP listener cleanly.');
+    process.exitCode = 1;
+  } finally {
+    try {
+      if (pool) await closePool(pool);
+    } catch {
+      console.error('Could not close the database pool cleanly.');
+      process.exitCode = 1;
+    } finally {
+      clearTimeout(hardDeadline);
+    }
+  }
+}
+
+function databaseStartupMessage(code) {
+  switch (code) {
+    case 'ECONNREFUSED': return 'MySQL connection refused. Check that MySQL is running and verify DB_HOST and DB_PORT.';
+    case 'ER_ACCESS_DENIED_ERROR': return 'MySQL access denied. Check the configured account and its password.';
+    case 'ER_BAD_DB_ERROR': return 'MySQL database not found. Set DB_NAME to an existing database.';
+    case 'ER_DBACCESS_DENIED_ERROR': return 'MySQL denied access to the configured database. Check the account privileges.';
+    case 'DB_PROBE_TIMEOUT':
+    case 'ETIMEDOUT': return 'MySQL connectivity check timed out.';
+    default: return 'MySQL connectivity check failed. Check the local configuration and server availability.';
+  }
+}
+
+process.on('SIGINT', () => { void shutdown(0); });
+process.on('SIGTERM', () => { void shutdown(0); });
+
+try {
+  const config = readConfig(process.env);
+  pool = createPool(config.db);
+  try {
+    await checkDatabase(pool);
+  } catch (error) {
+    if (!shuttingDown) {
+      console.error(databaseStartupMessage(error.code));
+      await shutdown(1);
+    }
+  }
+
+  if (!shuttingDown) {
+    server = createServer(createApp({ checkDatabase: () => checkDatabase(pool) }));
+    const listening = once(server, 'listening');
+    server.listen(config.port, config.host);
+    await listening;
+    if (shuttingDown) {
+      server.close();
+    } else {
+      server.on('error', () => {
+        console.error('HTTP listener failed.');
+        void shutdown(1);
+      });
+      const { address, port, family } = server.address();
+      const host = family === 'IPv6' ? `[${address}]` : address;
+      console.log(`Learning Bridge listening at http://${host}:${port}`);
+    }
+  }
+} catch (error) {
+  if (!shuttingDown) {
+    const message = error instanceof ConfigError
+      ? error.message
+      : error.code === 'EADDRINUSE'
+        ? 'The configured HTTP address is already in use.'
+        : 'The application could not start.';
+    console.error(message);
+    await shutdown(1);
+  }
+}
