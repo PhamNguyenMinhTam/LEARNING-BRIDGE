@@ -1,0 +1,17 @@
+:root {
+  color-scheme: light;
+  font: 100%/1.6 system-ui, sans-serif;
+  color: #182c29;
+  background: #f6f8f4;
+  --accent: #145848;
+  --line: #cddbd4;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+h1, h2, h3 { line-height: 1.2; }
+h1 { font-size: clamp(2rem, 5vw, 3.5rem); margin-block: .45em; }
+h2 { font-size: 1.45rem; }
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 3px solid #a54d08; outline-offset: 3px; }
+input, select, textarea, button { font: inherit; }
+[hidden] { display: none !important; }
