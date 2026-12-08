@@ -3,6 +3,10 @@ import { isAuthenticatedUser, isDatabaseId } from '../../utils/identity.js';
 const editable = ['draft', 'changes_requested'];
 const states = new Set([...editable, 'pending_review', 'published', 'hidden']);
 
+export function isGuideState(value) {
+  return states.has(value);
+}
+
 const actions = new Map([
   ['readInternal', {}],
   ['edit', { role: 'instructor', states: editable }],
@@ -32,6 +36,6 @@ export function bridgeAccessDenial(action, user, guide) {
   if (user.role === 'instructor' && user.id !== guide.ownerId) return 404;
 
   const rule = actions.get(action);
-  if (!states.has(guide.status) || (rule.states && !rule.states.includes(guide.status))) return 409;
+  if (!isGuideState(guide.status) || (rule.states && !rule.states.includes(guide.status))) return 409;
   return null;
 }

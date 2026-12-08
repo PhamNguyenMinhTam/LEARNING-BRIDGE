@@ -14,7 +14,7 @@ Phase 1 serves one organization and pilots one subject. Learners browse publicly
 | `docs/` | Phase 1 requirements, planning, and an illustrative guide |
 | `database/` | MySQL schema, development-only seed, read-only verification queries, and setup instructions |
 
-The application serves the existing static placeholders and provides HTTP health, MySQL readiness, session authentication, and admin-only instructor account management. Use Node.js 24 LTS (24.10.0 or later in the 24.x line), MySQL 8.0.16 or later, and a locally configured database account.
+The application serves the existing static placeholders and provides HTTP health, MySQL readiness, session authentication, admin-only instructor account management, and instructor draft authoring. Use Node.js 24 LTS (24.10.0 or later in the 24.x line), MySQL 8.0.16 or later, and a locally configured database account.
 
 Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL settings and session secret. Follow the [database setup or migration](database/README.md) before running `npm run dev` or `npm start`. See [local development](docs/local-development.md) for checks and [authentication](docs/authentication.md) for endpoints and initial admin provisioning.
 
@@ -23,9 +23,10 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 - [Scope](docs/phase-1-scope.md) and [business rules](docs/business-rules.md)
 - [Permissions matrix](docs/permissions-matrix.md), [authorization policies](docs/authorization.md), [guide lifecycle](docs/guide-lifecycle.md), and [workflows](docs/workflows.md)
 - [Admin instructor account API](docs/instructor-account-management.md)
+- [Guide draft and learning requirement API](docs/guide-authoring.md)
 - [Future acceptance criteria](docs/acceptance-criteria.md) and [illustrative Pointer Basics guide](docs/examples/pointers-bridge-guide.md)
 - [Architecture](docs/architecture.md), [relational data model](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 5.1 — Guide Drafts, Lesson Selection, and Learning Requirements**.
+The next task is **Step 5.2 — External Learning Resources and Resource Metadata**.

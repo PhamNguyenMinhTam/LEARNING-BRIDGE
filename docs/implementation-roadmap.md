@@ -4,8 +4,8 @@
 2. **Step 2 — MySQL Database Design and SQL Deliverables.** Define the [relational model](data-model-draft.md) and provide the [schema, development seed, and verification queries](../database/README.md).
 3. **Step 3 — Initialize Express and connect MySQL.** The [application foundation](local-development.md) provides Express startup, static serving, a MySQL pool, and liveness and connectivity readiness. Local database settings and manual schema setup are required.
 4. **Authentication and authorization.** **Step 4.1** provides [backend session authentication and local initial admin provisioning](authentication.md). **Step 4.2** provides [reusable role, guide, and resource access policies](authorization.md). **Step 4.3** provides [admin-only instructor account management](instructor-account-management.md).
-5. **Guide authoring and resource management.** Next is **Step 5.1 — Guide Drafts, Lesson Selection, and Learning Requirements**. Coverage mappings, study steps, self-checks, and private PDF storage follow separately.
-6. **Review and publication.** Enforce allowed transitions, reasons, review history, and current visibility.
+5. **Guide authoring and resource management.** **Step 5.1** provides [draft authoring, authenticated lesson selection, and learning requirements](guide-authoring.md). Next is **Step 5.2 — External Learning Resources and Resource Metadata**. Uploads belong to **Step 5.3**.
+6. **Coverage mapping, review and publication.** Coverage mapping begins in **Step 6.1**. Implement study paths, self-checks, and review and publication rules separately.
 7. **Learner access and self-checks.** Deliver published guides and files and support self-study without stored learner answers.
 8. **Feedback and pilot preparation.** Add feedback and abuse controls, confirm the pilot plan, and verify intended behavior before deployment.
 

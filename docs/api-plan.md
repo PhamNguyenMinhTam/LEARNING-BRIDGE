@@ -25,16 +25,32 @@ Unmatched API paths return 404 with `NOT_FOUND`. API errors use `{ "success": fa
 
 All five endpoints require an active admin. Writes require CSRF. See the [instructor account API contract](instructor-account-management.md).
 
-## Planned business namespaces
+## Implemented guide draft authoring
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/subjects` | Subjects available to active instructors and admins. |
+| `GET /api/subjects/:subjectId/lessons` | Lessons for an existing subject, including an empty list when appropriate. |
+| `POST /api/bridges` | Create a draft with a title and optional basic information. |
+| `GET /api/bridges` | List the instructor's own guides with filters and pagination. |
+| `GET /api/bridges/:guideId` | Read one owned guide and its ordered requirements. |
+| `PATCH /api/bridges/:guideId` | Update basic information on an editable guide. |
+| `POST /api/bridges/:guideId/requirements` | Append a learning requirement. |
+| `PATCH /api/bridges/:guideId/requirements/:requirementId` | Update a requirement or its overall gap summary. |
+| `DELETE /api/bridges/:guideId/requirements/:requirementId` | Delete an unreferenced requirement. |
+| `PUT /api/bridges/:guideId/requirements/order` | Atomically apply the full requirement order. |
+
+Guide and requirement routes require an active instructor, and writes also require CSRF. See the [guide authoring API contract](guide-authoring.md).
+
+## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
-| `/api/subjects` | Pilot subject information and admin organization |
-| `/api/lessons` | Lessons within a subject and admin organization |
-| `/api/bridges` | Guides, learning requirements, coverage mappings, overall gap summaries, study steps, and self-check questions |
+| Subjects and lessons | Admin organization and public selection. |
+| `/api/bridges` | Public guide discovery, coverage mappings, study steps, and self-check questions. |
 | `/api/resources` | Resource metadata and access-controlled file delivery |
 | `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 
-The reusable [authorization policies](authorization.md) are implemented for role, guide, and resource checks. The namespaces above remain planned. Each business route must compose the appropriate guards, and writes must recheck access inside their transaction. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).
+The reusable [authorization policies](authorization.md) are implemented for role, guide, and resource checks. Business writes must recheck access inside their transaction. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).

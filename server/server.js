@@ -6,6 +6,9 @@ import { checkDatabase, closePool, createPool } from './config/database.js';
 import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config/session.js';
 import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
+import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
+import { createLessonsRepository } from './modules/lessons/lessons.repository.js';
+import { createSubjectsRepository } from './modules/subjects/subjects.repository.js';
 
 let pool;
 let store;
@@ -94,6 +97,11 @@ try {
       checkDatabase: () => checkDatabase(pool),
       trustProxy: config.trustProxy,
       instructorsRepository: createInstructorsRepository(pool),
+      authoring: {
+        bridgesRepository: createBridgesRepository(pool),
+        lessonsRepository: createLessonsRepository(pool),
+        subjectsRepository: createSubjectsRepository(pool)
+      },
       auth: { store, repository: createAuthRepository(pool), config: config.auth }
     }));
     const listening = once(server, 'listening');
