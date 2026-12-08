@@ -25,7 +25,7 @@ Guide lists accept `status`, `lessonId`, `page` (default 1, maximum 1,000,000) a
 
 ## Requirements and write rules
 
-A create body can be `{"description":"Explain what a pointer stores."}`. An update can be `{"overallAssessment":"The example covers declaration.","gapStatus":"unresolved","unresolvedGap":null}`. Description is required on create; optional summary fields also work on create. The gap status can be `none`, `unresolved`, or `null`. Summary text can be cleared with `null`. Nonblank description and summary strings allow up to 8,000 characters each. Summary fields may remain incomplete while editing. Step 5.1 does not change supplement references or infer coverage.
+A create body can be `{"description":"Explain what a pointer stores."}`. An update can be `{"overallAssessment":"The example covers declaration.","gapStatus":"unresolved","unresolvedGap":"A worked example is missing."}`. Description is required on create. See [manual summaries](study-plans.md#requirement-summaries) for the gap status rules, optional supplement reference, and clearing behavior.
 
 Creation appends a requirement and assigns its persistent ID. To reorder, send all current IDs exactly once, for example `{"requirementIds":["12","10","11"]}`. An empty list is valid when the guide has no requirements. Reordering moves rows to unused temporary positions before assigning positions 1 through N, in one transaction. Deletion can leave gaps in positions. The operational limit is **100 requirements per guide**, checked under the parent lock. Mapping or question references block deletion with 409 `REQUIREMENT_REFERENCED`; the related content must be removed or reassigned in its own workflow.
 
@@ -33,4 +33,4 @@ Only `draft` and `changes_requested` accept edits. Writes lock and recheck the a
 
 Invalid input, lesson selection, or reorder sets return 400. Missing authentication returns 401 and an incompatible role returns 403. Missing or non-owned guides and mismatched requirement IDs return 404. Noneditable states, referenced deletions, and the requirement limit return 409. Database failures use the generic infrastructure response. The existing schema is sufficient.
 
-[Resource management](resource-management.md), [PDF storage](file-storage.md), and [pair-level coverage](coverage-mappings.md) are documented separately. Delete existing mappings explicitly before deleting a referenced requirement. Study steps, self-check authoring, public discovery, review transitions, and UI integration remain separate work.
+[Resource management](resource-management.md), [PDF storage](file-storage.md), [pair-level coverage](coverage-mappings.md), and [study steps](study-plans.md) are documented separately. Delete existing mappings explicitly before deleting a referenced requirement. Self-check authoring, public discovery, review transitions, and UI integration remain separate work.

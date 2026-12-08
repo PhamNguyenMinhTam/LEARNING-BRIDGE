@@ -5,8 +5,10 @@ import { requireCsrf } from '../../middleware/csrf.js';
 import { createResourcesRouter } from '../resources/resources.routes.js';
 import { createBridgesController } from './bridges.controller.js';
 import { createCoverageRouter } from './coverage.routes.js';
+import { createStudyPlansRouter } from './study-plans.routes.js';
 
-export function createBridgesRouter({ session, authRepository, repository, resourcesRepository, coverageRepository, pdf }) {
+export function createBridgesRouter({ session, authRepository, repository, resourcesRepository,
+  coverageRepository, studyPlansRepository, pdf }) {
   const router = Router();
   const controller = createBridgesController(repository);
   router.use(session.requireSecure, session.load, requireAuthentication(authRepository, session.clearCookie),
@@ -26,5 +28,6 @@ export function createBridgesRouter({ session, authRepository, repository, resou
     }));
   }
   if (coverageRepository) router.use('/:guideId', createCoverageRouter(coverageRepository));
+  if (studyPlansRepository) router.use('/:guideId', createStudyPlansRouter(studyPlansRepository));
   return router;
 }

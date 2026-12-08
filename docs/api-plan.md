@@ -67,12 +67,25 @@ Only the instructor owner may use the nested authoring routes. Writes require CS
 
 See the [coverage mapping API](coverage-mappings.md) for validation and absent-pair semantics.
 
+## Implemented study planning
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/bridges/:guideId/study-steps` | List ordered study steps. |
+| `POST /api/bridges/:guideId/study-steps` | Append a step using an eligible resource. |
+| `PATCH /api/bridges/:guideId/study-steps/:stepId` | Update a scoped step. |
+| `DELETE /api/bridges/:guideId/study-steps/:stepId` | Remove one step. |
+| `PUT /api/bridges/:guideId/study-steps/order` | Set the full step order atomically. |
+| `GET /api/bridges/:guideId/study-plan` | Read the instructor plan with structural issues. |
+
+The existing requirement PATCH supports [manual summaries and optional supplements](study-plans.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization and public selection. |
-| `/api/bridges` | Public guide discovery, study steps, and self-check questions. |
+| `/api/bridges` | Public guide discovery and self-check questions. |
 | `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |

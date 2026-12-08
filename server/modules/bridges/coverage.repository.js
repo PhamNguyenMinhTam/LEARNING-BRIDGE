@@ -1,36 +1,8 @@
-import { bridgeAccessDenial } from './bridge-policy.js';
-import { createBridgesRepository, writeGuideChild } from './bridges.repository.js';
+import { writeGuideChild } from './bridges.repository.js';
+import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
 
 const pair = `guide_id = CAST(? AS UNSIGNED) AND requirement_id = CAST(? AS UNSIGNED)
   AND resource_id = CAST(? AS UNSIGNED)`;
-
-async function readSnapshot(pool, read) {
-  const connection = await pool.getConnection();
-  let started = false;
-  let reusable = false;
-  try {
-    await connection.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
-    await connection.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
-    started = true;
-    const result = await read(connection);
-    await connection.commit();
-    reusable = true;
-    return result;
-  } catch (error) {
-    if (started) {
-      try {
-        await connection.rollback();
-        reusable = true;
-      } catch {
-        // Discard an uncertain connection.
-      }
-    }
-    throw error;
-  } finally {
-    if (reusable) connection.release();
-    else connection.destroy();
-  }
-}
 
 async function listMappings(db, guideId) {
   const [rows] = await db.execute(
@@ -60,10 +32,7 @@ function editPair(pool, actorId, guideId, requirementId, resourceId, write) {
 export function createCoverageRepository(pool) {
   return {
     read(actor, guideId, matrix = false) {
-      return readSnapshot(pool, async db => {
-        const guide = await createBridgesRepository(db).findAuthorizationGuide(guideId);
-        const denial = bridgeAccessDenial('readInternal', actor, guide);
-        if (denial) return { denial };
+      return readOwnedGuideSnapshot(pool, actor, guideId, async (db, guide) => {
         const mappings = await listMappings(db, guideId);
         if (!matrix) return { data: { mappings } };
 
@@ -77,7 +46,7 @@ export function createCoverageRepository(pool) {
            WHERE r.guide_id = CAST(? AS UNSIGNED) ORDER BY r.id`, [guideId]
         );
 
-        return { data: { guide: { id: guide.id, status: guide.status }, requirements, resources, mappings } };
+        return { data: { guide, requirements, resources, mappings } };
       });
     },
 

@@ -43,6 +43,6 @@ The check performs no DNS lookup, redirect handling, or server request. A hostna
 
 Writes lock and recheck the actor and guide in one transaction and update the parent content timestamp on success. They preserve guide status. Updating a link keeps its references. The instructor must review any dependent coverage mappings or study steps before resubmitting.
 
-Deleting a resource referenced by a coverage mapping, study step, requirement supplement, feedback record, or pilot event returns 409 `RESOURCE_IN_USE`. [Remove a mapping explicitly](coverage-mappings.md) and resolve any other references separately. Deleting an eligible PDF commits first, then cleans up the binary.
+Deleting a resource referenced by a coverage mapping, study step, requirement supplement, feedback record, or pilot event returns 409 `RESOURCE_IN_USE`. [Remove mappings explicitly](coverage-mappings.md) and [delete or reassign steps and supplement links](study-plans.md) before attempting resource deletion. Deleting an eligible PDF commits first, then cleans up the binary.
 
 `POST /api/bridges/:guideId/resources/pdf` uploads a PDF as a new resource. `GET` and `HEAD /api/resources/:resourceId/file` serve an authorized attachment. See the [PDF storage contract](file-storage.md) for multipart fields, limits, deletion, and offline cleanup.

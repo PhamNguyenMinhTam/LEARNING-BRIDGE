@@ -7,6 +7,7 @@ const specificErrors = {
   lesson: ['INVALID_LESSON', 'Select an existing lesson or leave the lesson unset.'],
   limit: ['REQUIREMENT_LIMIT', 'This guide has reached the maximum number of learning requirements.'],
   order: ['INVALID_REQUIREMENT_ORDER', 'Provide each current requirement ID exactly once.'],
+  gapSummary: ['INVALID_GAP_SUMMARY', 'An unresolved gap needs an explanation. A no-gap assessment cannot include remaining-gap text.'],
   referenced: ['REQUIREMENT_REFERENCED', 'Remove or reassign related academic content before deleting this requirement.']
 };
 

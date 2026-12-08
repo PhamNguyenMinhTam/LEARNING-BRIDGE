@@ -4,6 +4,7 @@ import { readPagination } from '../../utils/pagination.js';
 import { isGuideState } from './bridge-policy.js';
 
 export const maxRequirements = 100;
+export const maxStudySteps = 100;
 
 function text(max, required = false) {
   return value => {
@@ -38,7 +39,15 @@ const requirementFields = {
   description: text(8000, true),
   overallAssessment: text(8000),
   gapStatus: value => value === null || value === 'none' || value === 'unresolved' ? value : undefined,
-  unresolvedGap: text(8000)
+  unresolvedGap: text(8000),
+  supplementResourceId: value => value === null || isDatabaseId(value) ? value : undefined
+};
+
+const stepFields = {
+  resourceId: value => isDatabaseId(value) ? value : undefined,
+  purpose: text(8000, true),
+  readingInstruction: text(8000, true),
+  prerequisiteNote: text(8000)
 };
 
 function readFields(body, fields, requiredKey) {
@@ -64,10 +73,24 @@ export function readRequirementBody(body, creating = false) {
 }
 
 export function readRequirementOrder(body) {
-  if (!body || Object.keys(body).length !== 1 || !Array.isArray(body.requirementIds)) return null;
-  const ids = body.requirementIds;
-  if (ids.length > maxRequirements || !ids.every(isDatabaseId) || new Set(ids).size !== ids.length) return null;
+  return readOrder(body, 'requirementIds', maxRequirements);
+}
+
+function readOrder(body, field, max) {
+  if (!body || Object.keys(body).length !== 1 || !Array.isArray(body[field])) return null;
+  const ids = body[field];
+  if (ids.length > max || !ids.every(isDatabaseId) || new Set(ids).size !== ids.length) return null;
   return ids;
+}
+
+export function readStudyStep(body, creating = false) {
+  const result = readFields(body, stepFields);
+  if (creating && (!result?.resourceId || !result.purpose || !result.readingInstruction)) return null;
+  return result;
+}
+
+export function readStudyStepOrder(body) {
+  return readOrder(body, 'stepIds', maxStudySteps);
 }
 
 export function readGuideListQuery(query) {

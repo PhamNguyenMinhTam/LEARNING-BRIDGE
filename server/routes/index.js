@@ -22,6 +22,7 @@ export function createApiRouter({ checkDatabase, auth, instructorsRepository, au
       router.use('/bridges', createBridgesRouter({
         session, authRepository: auth.repository, repository: authoring.bridgesRepository,
         resourcesRepository: authoring.resourcesRepository, coverageRepository: authoring.coverageRepository,
+        studyPlansRepository: authoring.studyPlansRepository,
         pdf: authoring.pdf
       }));
       router.use('/subjects', createSubjectsRouter({

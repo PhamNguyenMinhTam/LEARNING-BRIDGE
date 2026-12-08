@@ -287,7 +287,7 @@ test('requirements are scoped to their guide, support summaries, and require an 
     400, 'INVALID_REQUIREMENT_INPUT');
 
   const updated = await result(await client.request(base + '/' + first.id, auth, 'PATCH', {
-    overallAssessment: 'Some sources apply', gapStatus: 'unresolved', unresolvedGap: null
+    overallAssessment: 'Some sources apply', gapStatus: 'unresolved', unresolvedGap: 'No worked example'
   }), 200);
   assert.equal(updated.requirement.description, first.description);
   assert.equal(updated.requirement.gapStatus, 'unresolved');

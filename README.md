@@ -26,9 +26,10 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 - [Guide draft and learning requirement API](docs/guide-authoring.md) and [external resource API](docs/resource-management.md)
 - [PDF uploads, file access, and cleanup](docs/file-storage.md)
 - [Coverage mapping and matrix API](docs/coverage-mappings.md)
+- [Manual gap summaries and ordered study steps](docs/study-plans.md)
 - [Future acceptance criteria](docs/acceptance-criteria.md) and [illustrative Pointer Basics guide](docs/examples/pointers-bridge-guide.md)
 - [Architecture](docs/architecture.md), [relational data model](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 6.2 — Requirement-Level Gap Summaries and Ordered Study Steps**.
+The next task is **Step 6.3 — Self-Check Questions, Full Guide Preview, and Submission-Readiness Validation**.
