@@ -14,6 +14,10 @@ export function isPasswordInput(password) {
     && Buffer.byteLength(password, 'utf8') <= maxPasswordBytes;
 }
 
+export function isNewPassword(password) {
+  return isPasswordInput(password) && [...password].length >= minNewPasswordCharacters;
+}
+
 export async function hashPassword(password) {
   if (!isPasswordInput(password)) throw new Error('Password length is invalid.');
   const salt = randomBytes(16);

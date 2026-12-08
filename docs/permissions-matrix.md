@@ -15,10 +15,10 @@ An instructor must have an active account. Owner means the instructor who create
 | Approve or request changes | No | No | `pending_review` only |
 | Hide or return for revision | No | No | Hide from `published`; return to `draft` from `hidden` |
 | Manage subjects and lessons | No | No | Yes |
-| Create, activate, or deactivate instructor accounts | No | No | Yes |
+| List, create, view, rename, activate, or deactivate instructor accounts | No | No | Yes |
 | Read learner feedback, manage its status, and read pilot summaries | No | No | Yes |
 | Transfer ownership or hard-delete a guide | No | No | No |
 
 The backend must check role, account activity, ownership, guide state, and associated-resource membership at the operation boundary. This applies equally to direct API and file requests. A frontend folder provides navigation, not authorization. Deactivation blocks instructor authentication and authoring, but an admin must hide affected published guides separately. Admin review records decisions and does not confer subject expertise or academic editing rights.
 
-See the [authorization policy and error contract](authorization.md) for the reusable guards. Business endpoints must apply those guards as they are implemented.
+See the [authorization policy and error contract](authorization.md) for the reusable guards. The [instructor account endpoints](instructor-account-management.md) enforce current admin status and require CSRF for writes. Future business endpoints must apply the relevant guards as they are implemented.

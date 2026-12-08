@@ -5,6 +5,7 @@ import { ConfigError, readConfig } from './config/env.js';
 import { checkDatabase, closePool, createPool } from './config/database.js';
 import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config/session.js';
 import { createAuthRepository } from './modules/auth/auth.repository.js';
+import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
 
 let pool;
 let store;
@@ -92,6 +93,7 @@ try {
     server = createServer(createApp({
       checkDatabase: () => checkDatabase(pool),
       trustProxy: config.trustProxy,
+      instructorsRepository: createInstructorsRepository(pool),
       auth: { store, repository: createAuthRepository(pool), config: config.auth }
     }));
     const listening = once(server, 'listening');

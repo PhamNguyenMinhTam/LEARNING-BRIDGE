@@ -1,6 +1,6 @@
 import session from 'express-session';
 import mysqlStoreFactory from 'express-mysql-session';
-import { sendAuthUnavailable } from '../middleware/error-handler.js';
+import { sendApiError, sendAuthUnavailable } from '../middleware/error-handler.js';
 
 const MysqlStore = mysqlStoreFactory(session);
 const cookieName = 'learning_bridge.sid';
@@ -40,6 +40,10 @@ export function createSessionAccess(store, config) {
   });
 
   return {
+    requireSecure(req, res, next) {
+      if (!config.secure || req.secure) return next();
+      return sendApiError(res, 403, 'HTTPS_REQUIRED', 'Authentication requires HTTPS.');
+    },
     load(req, res, next) {
       handle(req, res, error => {
         if (error) return sendAuthUnavailable(res);

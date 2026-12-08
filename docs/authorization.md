@@ -59,4 +59,4 @@ Middleware describes access at lookup time. The service must make the final deci
 5. Perform the mutation and record any lifecycle action in the same transaction.
 6. Commit, or roll back on denial or failure.
 
-This step provides helpers, SQL projections, and tests. Guide and resource routes, file delivery, and instructor account management are future work. The existing authentication endpoints remain available to both supported account roles.
+Guide and resource routes and file delivery are future work. The [instructor account API](instructor-account-management.md) uses the admin role guard. The authentication endpoints remain available to both supported account roles.

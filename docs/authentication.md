@@ -40,4 +40,4 @@ New hashes use asynchronous scrypt with a 16-byte random salt, 32-byte derived k
 
 Provisioning refuses an existing admin, including inactive admins, or a login name already held by another user. It never upgrades, reactivates, or overwrites an account. The development seed includes a disabled demonstration admin, so use a fresh, unseeded development database to provision an initial admin. Recovery for an existing admin is separate.
 
-Instructor account management, full role and ownership enforcement, business routes, and frontend sign-in integration are outside this step.
+The subsequent [instructor account API](instructor-account-management.md) uses these same sessions and CSRF tokens. Guide authoring and frontend sign-in integration remain future work.

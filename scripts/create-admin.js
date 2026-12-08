@@ -4,7 +4,7 @@ import { closePool, createPool } from '../server/config/database.js';
 import { ConfigError, readConfig } from '../server/config/env.js';
 import { createAuthRepository } from '../server/modules/auth/auth.repository.js';
 import { normalizeLoginName } from '../server/modules/auth/auth.service.js';
-import { hashPassword, isPasswordInput, maxPasswordBytes, minNewPasswordCharacters } from '../server/utils/password.js';
+import { hashPassword, isNewPassword, maxPasswordBytes, minNewPasswordCharacters } from '../server/utils/password.js';
 
 class ProvisioningError extends Error {}
 
@@ -41,7 +41,7 @@ async function readAdmin() {
       throw new ProvisioningError('Enter a valid login name and a display name of up to 160 characters.');
     }
     const password = await passwordPrompt('New password (hidden): ');
-    if (!isPasswordInput(password) || [...password].length < minNewPasswordCharacters) {
+    if (!isNewPassword(password)) {
       throw new ProvisioningError(`Use at least ${minNewPasswordCharacters} characters and at most ${maxPasswordBytes} UTF-8 bytes.`);
     }
     const confirmation = await passwordPrompt('Confirm password (hidden): ');

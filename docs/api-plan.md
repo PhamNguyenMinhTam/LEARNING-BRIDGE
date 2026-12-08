@@ -13,11 +13,22 @@
 
 Unmatched API paths return 404 with `NOT_FOUND`. API errors use `{ "success": false, "error": { "code": "...", "message": "..." } }`. See the [authentication contract](authentication.md) for request fields, cookies, and CSRF.
 
+## Implemented instructor account management
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/instructors` | List instructor accounts with pagination, search, and an optional active-status filter. |
+| `GET /api/instructors/:id` | Read one instructor account. |
+| `POST /api/instructors` | Create an active instructor using an admin-selected initial password. |
+| `PATCH /api/instructors/:id` | Update the display name. |
+| `PATCH /api/instructors/:id/status` | Set the active status explicitly. |
+
+All five endpoints require an active admin. Writes require CSRF. See the [instructor account API contract](instructor-account-management.md).
+
 ## Planned business namespaces
 
 | Namespace | Responsibility |
 | --- | --- |
-| `/api/instructors` | Instructor account administration |
 | `/api/subjects` | Pilot subject information and admin organization |
 | `/api/lessons` | Lessons within a subject and admin organization |
 | `/api/bridges` | Guides, learning requirements, coverage mappings, overall gap summaries, study steps, and self-check questions |
