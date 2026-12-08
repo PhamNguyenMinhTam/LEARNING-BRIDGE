@@ -21,10 +21,10 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 ## Phase 1 requirements
 
 - [Scope](docs/phase-1-scope.md) and [business rules](docs/business-rules.md)
-- [Permissions matrix](docs/permissions-matrix.md), [guide lifecycle](docs/guide-lifecycle.md), and [workflows](docs/workflows.md)
+- [Permissions matrix](docs/permissions-matrix.md), [authorization policies](docs/authorization.md), [guide lifecycle](docs/guide-lifecycle.md), and [workflows](docs/workflows.md)
 - [Future acceptance criteria](docs/acceptance-criteria.md) and [illustrative Pointer Basics guide](docs/examples/pointers-bridge-guide.md)
 - [Architecture](docs/architecture.md), [relational data model](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 4.2 — Role Authorization and Ownership Rules**.
+The next task is **Step 4.3 — Admin Management of Instructor Accounts**.

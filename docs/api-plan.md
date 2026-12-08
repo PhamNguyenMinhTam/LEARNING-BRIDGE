@@ -26,4 +26,4 @@ Unmatched API paths return 404 with `NOT_FOUND`. API errors use `{ "success": fa
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 
-Backend checks will restrict management operations to the relevant roles, ownership, and guide states. Public guide and file access requires publication. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).
+The reusable [authorization policies](authorization.md) are implemented for role, guide, and resource checks. The namespaces above remain planned. Each business route must compose the appropriate guards, and writes must recheck access inside their transaction. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).

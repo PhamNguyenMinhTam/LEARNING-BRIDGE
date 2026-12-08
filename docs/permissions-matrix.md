@@ -6,7 +6,7 @@ An instructor must have an active account. Owner means the instructor who create
 | --- | --- | --- | --- |
 | Browse published guides and associated content, open published resources, use self-checks | Yes | Yes | Yes |
 | Submit feedback or report a broken link on a published guide | Yes | Yes | Yes |
-| Read or preview unpublished guides and access their resource metadata and uploaded PDFs | No | Own guides in all states | Yes, for review |
+| Read or preview guides and access their resources through internal operations | No | Own guides in all states | Yes, for review |
 | Create a guide and select existing subject and lesson | No | Yes, as owner | No |
 | Edit academic content and manage resources | No | Own `draft` or `changes_requested` guides | No |
 | Read review feedback for a guide | No | Own guides | Yes |
@@ -20,3 +20,5 @@ An instructor must have an active account. Owner means the instructor who create
 | Transfer ownership or hard-delete a guide | No | No | No |
 
 The backend must check role, account activity, ownership, guide state, and associated-resource membership at the operation boundary. This applies equally to direct API and file requests. A frontend folder provides navigation, not authorization. Deactivation blocks instructor authentication and authoring, but an admin must hide affected published guides separately. Admin review records decisions and does not confer subject expertise or academic editing rights.
+
+See the [authorization policy and error contract](authorization.md) for the reusable guards. Business endpoints must apply those guards as they are implemented.

@@ -1,4 +1,5 @@
 import { isPasswordInput, verifyPassword } from '../../utils/password.js';
+import { isAccountRole, isDatabaseId } from '../../utils/identity.js';
 
 export function normalizeLoginName(input) {
   if (typeof input !== 'string' || input.length > 120) return null;
@@ -12,7 +13,7 @@ export function readLoginBody(body) {
 }
 
 export function activeUser(account) {
-  if (!account || account.isActive !== 1 || !['instructor', 'admin'].includes(account.role)) return null;
+  if (!isDatabaseId(account?.id) || account.isActive !== 1 || !isAccountRole(account.role)) return null;
   return { id: account.id, displayName: account.displayName, role: account.role };
 }
 
