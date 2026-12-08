@@ -1,8 +1,22 @@
+# Node.js dependencies and local output
 node_modules/
+coverage/
+test-results/
+*.log
+
+# Local configuration
 .env
 .env.*
 !.env.example
-uploads/
+
+# Local editor and OS artifacts
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Local uploads and private data
+**/uploads/*
+!storage/uploads/.gitkeep
 private-storage/
-test-results/
-*.log
