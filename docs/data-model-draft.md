@@ -1,12 +1,9 @@
-# Conceptual Data Model
+# Phase 1 Data Model
 
-| Entity | Relationships |
-| --- | --- |
-| Users | Instructor users author guides. Admin users review guides. |
-| Subjects and lessons | A subject has many lessons. A lesson can have several guides. |
-| Guides | A guide belongs to a lesson and author and records primary-material bibliography and publication status. |
-| Learning requirements and resources | A guide has multiple requirements and alternative resources. A resource references an external link or a private file. |
-| Coverage mappings and overall gap summaries | Each mapping links a requirement to one resource from the same guide and describes its coverage and reading location. The instructor writes an overall summary for each requirement across the recommended resources. |
-| Study steps and self-check questions | Each ordered study step references a resource in the guide. Each multiple-choice question references one primary learning requirement and has a correct answer and explanation. |
-| Reviews | A review connects a guide and reviewer to a publication decision. It records decision history without a snapshot of guide content. |
-| Feedback and pilot observations | Feedback belongs to a guide that was published at submission, with an optional resource from that guide. Pilot observations support evaluation of guide use and preparation effort. |
+The Step 2 relational design supersedes the conceptual draft. A subject contains lessons; a guide belongs to an instructor and has one lesson once submitted. Guides own learning requirements and resources, which are linked by coverage mappings. Study steps and self-checks refer to children of the same guide. Lifecycle events record decisions and transitions, while feedback and minimal pilot events refer to the guide and an optional same-guide resource where appropriate.
+
+- [ERD and relationships](database/erd.md)
+- [Complete data dictionary](database/data-dictionary.md)
+- [Constraints and validation responsibilities](database/constraints-and-validation.md)
+- [Design decisions](database/design-decisions.md)
+- [MySQL setup and SQL scripts](../database/README.md)

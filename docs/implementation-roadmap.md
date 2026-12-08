@@ -1,8 +1,8 @@
 # Implementation Roadmap
 
 1. **Step 1 — Phase 1 Requirements and Business Rules.** Define guide content, validation, permissions, lifecycle, and pilot assumptions. Use the [illustrative guide](examples/pointers-bridge-guide.md) and [future acceptance criteria](acceptance-criteria.md) as references.
-2. **Step 2 — Database design.** Start with **Step 2.1 — Conceptual Database Model and Relationships**. Resolve associations, ownership, and invariants before designing the physical MySQL schema.
-3. **Application initialization.** Set up Node.js and Express with ES modules, static serving, and API routing.
+2. **Step 2 — MySQL Database Design and SQL Deliverables.** Define the [relational model](data-model-draft.md) and provide the [schema, development seed, and verification queries](../database/README.md).
+3. **Step 3 — Initialize Express and connect MySQL.** Set up Node.js and Express with ES modules, static serving, API routing, and UTC MySQL connections.
 4. **Authentication and authorization.** Provision admin access, implement instructor account management, and enforce permissions on the server.
 5. **Guide authoring and resource management.** Implement drafts, mappings, gap summaries, study steps, self-check authoring, and private PDF storage.
 6. **Review and publication.** Enforce allowed transitions, reasons, review history, and current visibility.

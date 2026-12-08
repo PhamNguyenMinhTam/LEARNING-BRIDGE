@@ -12,15 +12,17 @@ Phase 1 serves one organization and pilots one subject. Learners browse publicly
 | `server/` | Placeholders for the planned Node.js and Express application, ES modules, and domain routes |
 | `storage/uploads/` | Private location for future uploads |
 | `docs/` | Phase 1 requirements, planning, and an illustrative guide |
+| `database/` | MySQL schema, development-only seed, read-only verification queries, and setup instructions |
 
-This structural skeleton is not runnable yet. Dependency manifests, lockfiles, and startup tooling are intentionally omitted. MySQL is planned for persistence.
+The application is still a structural skeleton. The Phase 1 MySQL schema can be loaded independently. Dependency manifests, lockfiles, and application startup tooling are intentionally omitted.
 
 ## Phase 1 requirements
 
 - [Scope](docs/phase-1-scope.md) and [business rules](docs/business-rules.md)
 - [Permissions matrix](docs/permissions-matrix.md), [guide lifecycle](docs/guide-lifecycle.md), and [workflows](docs/workflows.md)
 - [Future acceptance criteria](docs/acceptance-criteria.md) and [illustrative Pointer Basics guide](docs/examples/pointers-bridge-guide.md)
-- [Architecture](docs/architecture.md), [data model draft](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
+- [Architecture](docs/architecture.md), [relational data model](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
+- [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 2.1 — Conceptual Database Model and Relationships**.
+The next task is **Step 3 — Initialize Express and connect MySQL**.
