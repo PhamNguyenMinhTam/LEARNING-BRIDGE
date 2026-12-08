@@ -26,6 +26,7 @@ Fill in the values for a dedicated development MySQL account and an existing dat
 | `AUTH_LOGIN_MAX_ATTEMPTS` | `10`; requests per source IP per window, integer from 1 to 100. |
 | `AUTH_LOGIN_WINDOW_MINUTES` | `15`; integer from 1 to 60. |
 | `TRUST_PROXY` | Empty by default. Accepts a single exact IP for a trusted direct reverse proxy. |
+| `PDF_UPLOAD_MAX_MIB` | `10`; integer from 1 to 25. |
 
 On PowerShell, generate a random session secret directly into your clipboard and paste it into the local `.env`.
 
@@ -61,4 +62,4 @@ Use `npm run dev` for Node's watch mode or `npm start` for a normal launch. Use 
 
 ### Current limits
 
-See [authentication](authentication.md) for sign-in and initial admin provisioning, the [instructor account API](instructor-account-management.md) for admin operations, and [guide authoring](guide-authoring.md) for drafts and learning requirements. Subject and lesson administration, resource uploads, and frontend sign-in are deferred. The instructor and admin HTML placeholders are public files; authorization for private data belongs in the backend. The API accepts uncompressed JSON bodies up to 32 KiB. Production authentication requires HTTPS. A deployment using remote MySQL must configure TLS with certificate verification before use.
+See [authentication](authentication.md) for sign-in and initial admin provisioning, the [instructor account API](instructor-account-management.md) for admin operations, and [guide authoring](guide-authoring.md) for drafts and learning requirements. See [PDF storage](file-storage.md) for the multipart limits and the maintenance lock. Subject and lesson administration and frontend sign-in are deferred. The instructor and admin HTML placeholders are public files; authorization for private data belongs in the backend. The API accepts uncompressed JSON bodies up to 32 KiB. Production authentication requires HTTPS. A deployment using remote MySQL must configure TLS with certificate verification before use.

@@ -8,11 +8,14 @@ import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
 import { createResourcesRepository } from './modules/resources/resources.repository.js';
+import { createPdfStorage } from './modules/resources/pdf-storage.js';
 import { createLessonsRepository } from './modules/lessons/lessons.repository.js';
 import { createSubjectsRepository } from './modules/subjects/subjects.repository.js';
 
 let pool;
 let store;
+let storage;
+let unlockStorage;
 let stopSessionCleanup;
 let server;
 let shuttingDown = false;
@@ -20,6 +23,7 @@ let shuttingDown = false;
 async function shutdown(exitCode) {
   if (shuttingDown) return;
   shuttingDown = true;
+  const uploadsDrained = storage?.stopUploads();
   process.exitCode = exitCode;
 
   const hardDeadline = setTimeout(() => {
@@ -51,11 +55,16 @@ async function shutdown(exitCode) {
       process.exitCode = 1;
     }
     try {
+      await uploadsDrained;
       if (pool) await closePool(pool);
     } catch {
       console.error('Could not close the database pool cleanly.');
       process.exitCode = 1;
     } finally {
+      try { if (unlockStorage) await unlockStorage(); } catch {
+        console.error('Could not release the PDF storage maintenance lock.');
+        process.exitCode = 1;
+      }
       clearTimeout(hardDeadline);
     }
   }
@@ -89,6 +98,16 @@ try {
   }
 
   if (!shuttingDown) {
+    storage = createPdfStorage();
+    await storage.initialize();
+    const unlock = await storage.acquireMaintenanceLock();
+    if (shuttingDown) {
+      await unlock();
+    } else {
+      unlockStorage = unlock;
+    }
+  }
+  if (!shuttingDown) {
     store = createMysqlSessionStore(pool, config.auth.maxAgeMs);
     await store.onReady();
   }
@@ -100,7 +119,8 @@ try {
       instructorsRepository: createInstructorsRepository(pool),
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
-        resourcesRepository: createResourcesRepository(pool),
+        resourcesRepository: createResourcesRepository(pool, storage),
+        pdf: { storage, maxBytes: config.pdfMaxBytes },
         lessonsRepository: createLessonsRepository(pool),
         subjectsRepository: createSubjectsRepository(pool)
       },

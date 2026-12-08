@@ -10,7 +10,7 @@ export function createApp({ checkDatabase, auth, instructorsRepository, authorin
   const app = express();
   app.disable('x-powered-by');
   if (trustProxy) app.set('trust proxy', trustProxy);
-  app.use(['/api/auth', '/api/instructors', '/api/bridges', '/api/subjects'], (_req, res, next) => {
+  app.use(['/api/auth', '/api/instructors', '/api/bridges', '/api/subjects', '/api/resources'], (_req, res, next) => {
     res.set('Cache-Control', 'no-store');
     next();
   });

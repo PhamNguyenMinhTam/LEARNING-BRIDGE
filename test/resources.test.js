@@ -60,7 +60,6 @@ async function fixture(t) {
     return edit(actorId, guideId, () => {
       const row = scoped(guideId, id);
       if (!row) return { denial: 404 };
-      if (row.resourceType !== 'external_url') return { denial: 409, reason: 'type' };
       return handler(row);
     });
   }
@@ -96,6 +95,9 @@ async function fixture(t) {
         },
         async update(actorId, guideId, id, input) {
           return change(actorId, guideId, id, row => {
+            if (row.resourceType === 'uploaded_pdf' && Object.hasOwn(input, 'externalUrl')) {
+              return { denial: 409, reason: 'type' };
+            }
             Object.assign(row, input);
             return { resource: row };
           });
@@ -215,7 +217,7 @@ test('external metadata is validated, preserved on PATCH, scoped to its guide, a
   await result(await client.request(base + '/' + created.id, owner), 404, 'NOT_FOUND');
 });
 
-test('PDF metadata excludes file internals and PDF mutation returns a conflict', async t => {
+test('PDF metadata excludes file internals while allowing descriptive updates and deletion', async t => {
   const client = await fixture(t);
   const owner = await client.login(1);
   const pdf = (await result(await client.request(base + '/8', owner), 200)).resource;
@@ -223,8 +225,12 @@ test('PDF metadata excludes file internals and PDF mutation returns a conflict',
   assert.equal(pdf.externalUrl, null);
   assert.equal(Object.hasOwn(pdf, 'storageKey'), false);
   assert.equal(Object.hasOwn(pdf, 'originalFilename'), false);
-  await result(await client.request(base + '/8', owner, 'PATCH', { title: 'Change' }), 409, 'RESOURCE_TYPE_NOT_SUPPORTED');
-  await result(await client.request(base + '/8', owner, 'DELETE'), 409, 'RESOURCE_TYPE_NOT_SUPPORTED');
+  await result(await client.request(base + '/8', owner, 'PATCH', { storageKey: 'fixture' }), 400, 'INVALID_RESOURCE_INPUT');
+  await result(await client.request(base + '/8', owner, 'PATCH', { externalUrl: url }), 409, 'RESOURCE_TYPE_NOT_SUPPORTED');
+  const updated = (await result(await client.request(base + '/8', owner, 'PATCH', { title: 'Change' }), 200)).resource;
+  assert.equal(updated.title, 'Change');
+  assert.equal(updated.resourceType, 'uploaded_pdf');
+  await result(await client.request(base + '/8', owner, 'DELETE'), 204);
 });
 
 test('resource writes lock the parent, enforce the limit, and roll back database failures', async () => {

@@ -54,6 +54,7 @@ export function readConfig(env) {
     port,
     db: { host: dbHost, port: dbPort, user, database, password: env.DB_PASSWORD, connectionLimit },
     trustProxy,
+    pdfMaxBytes: integer(env, 'PDF_UPLOAD_MAX_MIB', 10, 25) * 1024 * 1024,
     auth: {
       secret,
       secure: mode === 'production',

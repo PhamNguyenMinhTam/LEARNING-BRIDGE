@@ -5,6 +5,7 @@ import { createSessionAccess } from '../config/session.js';
 import { createInstructorsRouter } from '../modules/instructors/instructors.routes.js';
 import { createBridgesRouter } from '../modules/bridges/bridges.routes.js';
 import { createSubjectsRouter } from '../modules/subjects/subjects.routes.js';
+import { createPdfFileRouter } from '../modules/resources/pdf-file.routes.js';
 
 export function createApiRouter({ checkDatabase, auth, instructorsRepository, authoring }) {
   const router = Router();
@@ -20,10 +21,14 @@ export function createApiRouter({ checkDatabase, auth, instructorsRepository, au
     if (authoring) {
       router.use('/bridges', createBridgesRouter({
         session, authRepository: auth.repository, repository: authoring.bridgesRepository,
-        resourcesRepository: authoring.resourcesRepository
+        resourcesRepository: authoring.resourcesRepository, pdf: authoring.pdf
       }));
       router.use('/subjects', createSubjectsRouter({
         session, authRepository: auth.repository, ...authoring
+      }));
+      if (authoring.pdf) router.use('/resources', createPdfFileRouter({
+        repository: authoring.resourcesRepository, storage: authoring.pdf.storage,
+        session, authRepository: auth.repository, secure: auth.config.secure
       }));
     }
   }

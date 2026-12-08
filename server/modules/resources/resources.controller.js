@@ -5,13 +5,17 @@ import { readResourceInput } from './resources.validation.js';
 
 const conflicts = {
   limit: ['RESOURCE_LIMIT', 'This guide has reached the maximum number of resources.'],
-  type: ['RESOURCE_TYPE_NOT_SUPPORTED', 'Only external links can be changed through this endpoint.'],
+  type: ['RESOURCE_TYPE_NOT_SUPPORTED', 'This operation is unavailable for the resource type.'],
   referenced: ['RESOURCE_IN_USE', 'This resource is still referenced by another record.']
 };
 
-function respond(res, result, status) {
+export function sendResourceWriteDenial(res, result) {
   if (result.reason) return sendApiError(res, result.denial, ...conflicts[result.reason]);
-  if (result.denial) return sendAccessDenial(res, result.denial);
+  return sendAccessDenial(res, result.denial);
+}
+
+function respond(res, result, status) {
+  if (result.denial) return sendResourceWriteDenial(res, result);
   if (status === 204) return res.sendStatus(204);
   return res.status(status).json({ success: true, data: result.data });
 }

@@ -5,7 +5,7 @@ import { requireCsrf } from '../../middleware/csrf.js';
 import { createResourcesRouter } from '../resources/resources.routes.js';
 import { createBridgesController } from './bridges.controller.js';
 
-export function createBridgesRouter({ session, authRepository, repository, resourcesRepository }) {
+export function createBridgesRouter({ session, authRepository, repository, resourcesRepository, pdf }) {
   const router = Router();
   const controller = createBridgesController(repository);
   router.use(session.requireSecure, session.load, requireAuthentication(authRepository, session.clearCookie),
@@ -21,7 +21,7 @@ export function createBridgesRouter({ session, authRepository, repository, resou
   router.delete('/:guideId/requirements/:requirementId', requireCsrf, controller.deleteRequirement);
   if (resourcesRepository) {
     router.use('/:guideId/resources', createResourcesRouter({
-      repository: resourcesRepository, bridgesRepository: repository
+      repository: resourcesRepository, bridgesRepository: repository, pdf
     }));
   }
   return router;

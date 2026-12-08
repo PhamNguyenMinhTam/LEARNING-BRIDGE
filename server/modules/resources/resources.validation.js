@@ -51,19 +51,19 @@ const fields = {
   editionNote: text(160)
 };
 
-export function readResourceInput(body, creating = false) {
+export function readResourceInput(body, creating = false, { pdf = false } = {}) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
   const names = Object.keys(body);
   if (!names.length) return null;
   const input = {};
   for (const name of names) {
-    if (!Object.hasOwn(fields, name)) return null;
+    if (!Object.hasOwn(fields, name) || (pdf && name === 'externalUrl')) return null;
     const value = fields[name](body[name]);
     if (value === undefined) return null;
     input[name] = value;
   }
   if (creating) {
-    if (!input.title || !input.externalUrl) return null;
+    if (!input.title || (pdf ? !input.attribution || !input.rightsDeclaration : !input.externalUrl)) return null;
     input.resourceRole ??= 'main_alternative';
   }
   return input;

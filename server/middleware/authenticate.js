@@ -2,8 +2,9 @@ import { sessionAction } from '../config/session.js';
 import { activeUser } from '../modules/auth/auth.service.js';
 import { isDatabaseId } from '../utils/identity.js';
 import { sendApiError, sendAuthUnavailable } from './error-handler.js';
+import { sendAccessDenial } from './authorize.js';
 
-export function requireAuthentication(repository, clearCookie) {
+export function requireAuthentication(repository, clearCookie, { hidden = false } = {}) {
   return async (req, res, next) => {
     const id = req.session?.userId;
     if (isDatabaseId(id)) {
@@ -29,6 +30,7 @@ export function requireAuthentication(repository, clearCookie) {
       }
       clearCookie(res);
     }
+    if (hidden) return sendAccessDenial(res, 404);
     return sendApiError(res, 401, 'AUTHENTICATION_REQUIRED', 'Sign in to continue.');
   };
 }

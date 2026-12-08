@@ -20,4 +20,7 @@ Thumbs.db
 # Local uploads and private data
 **/uploads/*
 !storage/uploads/.gitkeep
+/storage/tmp/*
+!/storage/tmp/.gitkeep
+/storage/.maintenance.lock
 private-storage/

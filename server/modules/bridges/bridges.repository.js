@@ -33,7 +33,7 @@ async function selectableLesson(db, lessonId) {
   return rows.length === 1;
 }
 
-async function asInstructor(pool, userId, write) {
+async function asInstructor(pool, userId, write, beforeCommit) {
   const connection = await pool.getConnection();
   let discard = false;
   try {
@@ -45,7 +45,10 @@ async function asInstructor(pool, userId, write) {
     const denial = bridgeActorDenial('edit', actor);
     const result = denial ? { denial } : await write(connection, actor);
     if (result.denial) await connection.rollback();
-    else await connection.commit();
+    else {
+      beforeCommit?.();
+      await connection.commit();
+    }
     return result;
   } catch (error) {
     try {
@@ -60,16 +63,16 @@ async function asInstructor(pool, userId, write) {
   }
 }
 
-function edit(pool, userId, guideId, operation) {
+function edit(pool, userId, guideId, operation, beforeCommit) {
   return asInstructor(pool, userId, async (connection, actor) => {
     const guide = await selectGuide(connection, guideId, true);
     const denial = bridgeAccessDenial('edit', actor, guide);
     if (denial) return { denial };
     return operation(connection);
-  });
+  }, beforeCommit);
 }
 
-export function writeGuideChild(pool, userId, guideId, operation) {
+export function writeGuideChild(pool, userId, guideId, operation, beforeCommit) {
   return edit(pool, userId, guideId, async connection => {
     const result = await operation(connection);
     if (!result.denial) {
@@ -78,7 +81,7 @@ export function writeGuideChild(pool, userId, guideId, operation) {
       );
     }
     return result;
-  });
+  }, beforeCommit);
 }
 
 export function createBridgesRepository(pool) {

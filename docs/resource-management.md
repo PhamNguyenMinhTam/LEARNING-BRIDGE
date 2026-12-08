@@ -1,4 +1,4 @@
-# Step 5.2 External Learning Resources
+# Resource Management
 
 Use the existing [session and CSRF flow](authentication.md). These routes are for the authenticated instructor who owns the guide. Reads work in any guide state, including published guides. Writes require the current `X-CSRF-Token` and a guide in `draft` or `changes_requested`. Responses use `Cache-Control: no-store`.
 
@@ -7,8 +7,8 @@ Use the existing [session and CSRF flow](authentication.md). These routes are fo
 | `GET /api/bridges/:guideId/resources` | 200 with `data.resources`, sorted by numeric ID, or an empty array. |
 | `GET /api/bridges/:guideId/resources/:resourceId` | 200 with `data.resource` for a resource in that guide. |
 | `POST /api/bridges/:guideId/resources` | 201 with the created external resource in `data.resource`. |
-| `PATCH /api/bridges/:guideId/resources/:resourceId` | 200 with the updated external resource in `data.resource`. |
-| `DELETE /api/bridges/:guideId/resources/:resourceId` | 204 with no body after deleting an unreferenced external resource. |
+| `PATCH /api/bridges/:guideId/resources/:resourceId` | 200 with the updated resource metadata in `data.resource`. |
+| `DELETE /api/bridges/:guideId/resources/:resourceId` | 204 with no body after deleting an unreferenced resource. |
 
 IDs use canonical unsigned BIGINT decimal strings. A guide owned by another instructor and a mismatched resource ID both return 404. Incompatible roles or invalid CSRF return 403. An authenticated admin has no authoring permission through these routes.
 
@@ -31,7 +31,7 @@ PATCH accepts only a nonempty subset of the create fields and preserves the reso
 
 Drafts can omit attribution and rights information. Publication validation will require those details separately. A rights declaration records what the author reports. Linking to material and redistributing its files have different requirements.
 
-Reads return ID, guide ID, title, description, attribution, rights declaration, role, type, language note, edition note, and the external URL if applicable. Existing PDF rows expose the common metadata only, with `externalUrl` set to `null`. They expose no original filenames, storage keys, paths, file bytes, or download locations. PDF writes return 409 `RESOURCE_TYPE_NOT_SUPPORTED` after access checks.
+Reads return ID, guide ID, title, description, attribution, rights declaration, role, type, language note, edition note, and the external URL if applicable. PDF rows expose common metadata with `externalUrl` set to `null`. The metadata response contains no original filenames, storage keys, paths, or file bytes. For PDFs, PATCH accepts the common fields and rejects changing the URL, type, or file properties.
 
 ## External URL rules
 
@@ -43,6 +43,6 @@ The check performs no DNS lookup, redirect handling, or server request. A hostna
 
 Writes lock and recheck the actor and guide in one transaction and update the parent content timestamp on success. They preserve guide status. Updating a link keeps its references. The instructor must review any dependent coverage mappings or study steps before resubmitting.
 
-Deleting a resource referenced by a coverage mapping, study step, requirement supplement, feedback record, or pilot event returns 409 `RESOURCE_IN_USE`. Those records are retained and must be handled separately where applicable. No cascade, upload, download, automatic link checking, or publication transition is provided here.
+Deleting a resource referenced by a coverage mapping, study step, requirement supplement, feedback record, or pilot event returns 409 `RESOURCE_IN_USE`. Those records are retained and handled separately. Deleting an eligible PDF commits first, then cleans up the binary.
 
-Step 5.3 covers PDF upload, protected access, and file cleanup. Coverage mapping authoring belongs to Step 6.1.
+`POST /api/bridges/:guideId/resources/pdf` uploads a PDF as a new resource. `GET` and `HEAD /api/resources/:resourceId/file` serve an authorized attachment. See the [PDF storage contract](file-storage.md) for multipart fields, limits, deletion, and offline cleanup. Coverage mapping authoring belongs to Step 6.1.

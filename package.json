@@ -10,10 +10,12 @@
     "start": "node --env-file-if-exists=.env server/server.js",
     "dev": "node --watch --env-file-if-exists=.env server/server.js",
     "check": "node scripts/check-syntax.js",
-    "test": "node --test test/foundation.test.js test/auth.test.js test/authorization.test.js test/instructors.test.js test/guide-authoring.test.js test/resources.test.js",
+    "test": "node --test test/foundation.test.js test/auth.test.js test/authorization.test.js test/instructors.test.js test/guide-authoring.test.js test/resources.test.js test/pdf-storage.test.js",
+    "storage:cleanup": "node --env-file-if-exists=.env scripts/cleanup-storage.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js"
   },
   "dependencies": {
+    "busboy": "^1.6.0",
     "express": "^5.3.0",
     "express-mysql-session": "^3.0.3",
     "express-rate-limit": "^8.7.5",

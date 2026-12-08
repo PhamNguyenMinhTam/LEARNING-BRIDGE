@@ -1,4 +1,4 @@
-function metadata(row) {
+export function publicMetadata(row) {
   const { id, guideId, title, description, attribution, rightsDeclaration, resourceRole,
     resourceType, languageNote, editionNote } = row;
   return {
@@ -10,17 +10,17 @@ function metadata(row) {
 
 function formatWrite(result) {
   if (result.denial) return result;
-  return { data: { resource: metadata(result.resource) } };
+  return { data: { resource: publicMetadata(result.resource) } };
 }
 
 export function createResourcesService(repository) {
   return {
     async list(guideId) {
-      return (await repository.list(guideId)).map(metadata);
+      return (await repository.list(guideId)).map(publicMetadata);
     },
     async detail(guideId, id) {
       const row = await repository.detail(guideId, id);
-      return row && metadata(row);
+      return row && publicMetadata(row);
     },
     async create(actorId, guideId, input) {
       return formatWrite(await repository.create(actorId, guideId, input));

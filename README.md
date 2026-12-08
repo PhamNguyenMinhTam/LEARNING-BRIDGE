@@ -10,7 +10,7 @@ Phase 1 serves one organization and pilots one subject. Learners browse publicly
 | --- | --- |
 | `public/` | Minimal HTML documents and placeholders for plain CSS and JavaScript, organized by role |
 | `server/` | Express startup, MySQL connectivity, health routes, and instructor/admin sessions |
-| `storage/uploads/` | Private location for future uploads |
+| `storage/` | Private PDF staging and persistent uploads |
 | `docs/` | Phase 1 requirements, planning, and an illustrative guide |
 | `database/` | MySQL schema, development-only seed, read-only verification queries, and setup instructions |
 
@@ -24,9 +24,10 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 - [Permissions matrix](docs/permissions-matrix.md), [authorization policies](docs/authorization.md), [guide lifecycle](docs/guide-lifecycle.md), and [workflows](docs/workflows.md)
 - [Admin instructor account API](docs/instructor-account-management.md)
 - [Guide draft and learning requirement API](docs/guide-authoring.md) and [external resource API](docs/resource-management.md)
+- [PDF uploads, file access, and cleanup](docs/file-storage.md)
 - [Future acceptance criteria](docs/acceptance-criteria.md) and [illustrative Pointer Basics guide](docs/examples/pointers-bridge-guide.md)
 - [Architecture](docs/architecture.md), [relational data model](docs/data-model-draft.md), and [API plan](docs/api-plan.md)
 - [MySQL setup](database/README.md) and [database ERD](docs/database/erd.md)
 - [Pilot plan](docs/pilot-plan.md) and [implementation roadmap](docs/implementation-roadmap.md)
 
-The next task is **Step 5.3 — PDF Upload, Protected File Access, and File Cleanup**.
+The next task is **Step 6.1 — Resource-to-Requirement Coverage Mappings**.

@@ -49,10 +49,12 @@ Guide and requirement routes require an active instructor, and writes also requi
 | `GET /api/bridges/:guideId/resources` | List safe metadata for an owned guide. |
 | `GET /api/bridges/:guideId/resources/:resourceId` | Read safe metadata for a resource in that guide. |
 | `POST /api/bridges/:guideId/resources` | Create an external link. |
-| `PATCH /api/bridges/:guideId/resources/:resourceId` | Update external link metadata. |
-| `DELETE /api/bridges/:guideId/resources/:resourceId` | Delete an unreferenced external link. |
+| `POST /api/bridges/:guideId/resources/pdf` | Upload one PDF as a new resource. |
+| `PATCH /api/bridges/:guideId/resources/:resourceId` | Update resource metadata. |
+| `DELETE /api/bridges/:guideId/resources/:resourceId` | Delete an unreferenced resource, then remove its PDF if applicable. |
+| `GET /api/resources/:resourceId/file`, `HEAD /api/resources/:resourceId/file` | Serve a PDF attachment to the public for published guides, or to an active owner/admin for private guides. |
 
-Only the instructor owner may use these routes. Writes require CSRF and an editable guide. See the [resource API contract](resource-management.md).
+Only the instructor owner may use the nested authoring routes. Writes require CSRF and an editable guide. See the [resource API contract](resource-management.md) and [file storage](file-storage.md).
 
 ## Planned business capabilities
 
@@ -60,7 +62,6 @@ Only the instructor owner may use these routes. Writes require CSRF and an edita
 | --- | --- |
 | Subjects and lessons | Admin organization and public selection. |
 | `/api/bridges` | Public guide discovery, coverage mappings, study steps, and self-check questions. |
-| Guide resources | PDF uploads, protected access, and file cleanup. |
 | `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |

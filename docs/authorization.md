@@ -59,4 +59,4 @@ Middleware describes access at lookup time. The service must make the final deci
 5. Perform the mutation and record any lifecycle action in the same transaction.
 6. Commit, or roll back on denial or failure.
 
-The [instructor account API](instructor-account-management.md) uses the admin role guard. The [guide authoring](guide-authoring.md) and [resource authoring](resource-management.md) APIs use the instructor role guard and recheck the current account, ownership, and guide state inside write transactions. Public guide and resource routes and file delivery remain future work.
+The [instructor account API](instructor-account-management.md) uses the admin role guard. The [guide authoring](guide-authoring.md) and [resource authoring](resource-management.md) APIs use the instructor role guard and recheck the current account, ownership, and guide state inside write transactions. [PDF file delivery](file-storage.md#file-delivery) checks current guide visibility and requires an active owner or admin for private guides. Public discovery remains future work.
