@@ -3,8 +3,12 @@ import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { ConfigError, readConfig } from './config/env.js';
 import { checkDatabase, closePool, createPool } from './config/database.js';
+import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config/session.js';
+import { createAuthRepository } from './modules/auth/auth.repository.js';
 
 let pool;
+let store;
+let stopSessionCleanup;
 let server;
 let shuttingDown = false;
 
@@ -34,6 +38,13 @@ async function shutdown(exitCode) {
     console.error('Could not close the HTTP listener cleanly.');
     process.exitCode = 1;
   } finally {
+    stopSessionCleanup?.();
+    try {
+      if (store) await store.close();
+    } catch {
+      console.error('Could not stop the session store cleanly.');
+      process.exitCode = 1;
+    }
     try {
       if (pool) await closePool(pool);
     } catch {
@@ -73,7 +84,16 @@ try {
   }
 
   if (!shuttingDown) {
-    server = createServer(createApp({ checkDatabase: () => checkDatabase(pool) }));
+    store = createMysqlSessionStore(pool, config.auth.maxAgeMs);
+    await store.onReady();
+  }
+  if (!shuttingDown) {
+    stopSessionCleanup = scheduleExpiredSessionCleanup(pool);
+    server = createServer(createApp({
+      checkDatabase: () => checkDatabase(pool),
+      trustProxy: config.trustProxy,
+      auth: { store, repository: createAuthRepository(pool), config: config.auth }
+    }));
     const listening = once(server, 'listening');
     server.listen(config.port, config.host);
     await listening;

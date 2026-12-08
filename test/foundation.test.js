@@ -12,7 +12,8 @@ const fakeEnv = {
   DB_HOST: '127.0.0.1',
   DB_USER: 'test_user',
   DB_PASSWORD: '',
-  DB_NAME: 'test_database'
+  DB_NAME: 'test_database',
+  SESSION_SECRET: 'x'.repeat(32)
 };
 
 test('configuration accepts explicit empty development password and applies defaults', () => {
@@ -26,13 +27,15 @@ test('configuration accepts explicit empty development password and applies defa
 });
 
 test('configuration rejects missing settings and invalid values with safe messages', () => {
-  for (const name of ['DB_HOST', 'DB_USER', 'DB_NAME', 'DB_PASSWORD']) {
+  for (const name of ['DB_HOST', 'DB_USER', 'DB_NAME', 'DB_PASSWORD', 'SESSION_SECRET']) {
     assert.throws(() => readConfig({ ...fakeEnv, [name]: undefined }),
       error => error instanceof ConfigError && error.message.includes(name));
   }
   for (const [name, value] of [
     ['PORT', '65536'], ['PORT', '0'], ['DB_PORT', '3e3'], ['DB_PORT', '1.5'],
-    ['DB_CONNECTION_LIMIT', '-1'], ['NODE_ENV', 'staging'], ['HOST', ' ']
+    ['DB_CONNECTION_LIMIT', '-1'], ['NODE_ENV', 'staging'], ['HOST', ' '],
+    ['SESSION_SECRET', 'short'], ['SESSION_MAX_AGE_MINUTES', '1441'],
+    ['AUTH_LOGIN_MAX_ATTEMPTS', '0'], ['TRUST_PROXY', 'true'], ['TRUST_PROXY', '0.0.0.0/0']
   ]) {
     assert.throws(() => readConfig({ ...fakeEnv, [name]: value }),
       error => error instanceof ConfigError && error.message.includes(name));

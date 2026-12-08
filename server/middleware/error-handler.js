@@ -2,6 +2,10 @@ export function sendApiError(res, status, code, message) {
   return res.status(status).json({ success: false, error: { code, message } });
 }
 
+export function sendAuthUnavailable(res) {
+  return sendApiError(res, 503, 'AUTH_UNAVAILABLE', 'Authentication is temporarily unavailable.');
+}
+
 export function errorHandler(error, _req, res, _next) {
   if (res.headersSent) {
     res.destroy();

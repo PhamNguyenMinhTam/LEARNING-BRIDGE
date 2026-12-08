@@ -21,6 +21,16 @@ The [schema](../../database/schema.sql) is the executable definition. All timest
 - `CONSTRAINT ck_users_role CHECK (role IN ('instructor', 'admin'))`
 - `CONSTRAINT ck_users_active CHECK (is_active IN (0, 1))`
 
+## `auth_sessions`
+
+| Column | MySQL type | Nullable | Default | Key or constraint | Meaning |
+| --- | --- | --- | --- | --- | --- |
+| `session_id` | `VARCHAR(128) COLLATE utf8mb4_bin` | No | None | PK | Opaque, case-sensitive session identifier. |
+| `expires` | `INT UNSIGNED` | No | None | Expiration index | Session idle expiration as Unix epoch seconds. |
+| `data` | `MEDIUMTEXT COLLATE utf8mb4_bin` | Yes | `NULL` | Store-managed | Serialized session metadata with the user ID when authenticated, the CSRF token, and cookie metadata. |
+
+No user foreign key is present because this is a session-store table that also holds anonymous CSRF sessions. Authentication checks the current user record when a protected endpoint is called. The application removes expired rows.
+
 ## `subjects`
 
 | Column | MySQL type | Nullable | Default | Key or constraint | Meaning |

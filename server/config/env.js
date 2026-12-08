@@ -1,3 +1,5 @@
+import { isIP } from 'node:net';
+
 export class ConfigError extends Error {}
 
 function requiredText(env, name, fallback) {
@@ -36,10 +38,28 @@ export function readConfig(env) {
     throw new ConfigError('DB_PASSWORD must not be empty in production.');
   }
 
+  const secret = env.SESSION_SECRET;
+  if (typeof secret !== 'string' || Buffer.byteLength(secret.trim(), 'utf8') < 32) {
+    throw new ConfigError('SESSION_SECRET must contain at least 32 bytes.');
+  }
+  const trustProxy = env.TRUST_PROXY || false;
+  if (trustProxy && (!isIP(trustProxy) || trustProxy.includes('%')
+    || ['0.0.0.0', '::'].includes(trustProxy))) {
+    throw new ConfigError('TRUST_PROXY must be empty or a single trusted proxy IP address.');
+  }
+
   return {
     mode,
     host,
     port,
-    db: { host: dbHost, port: dbPort, user, database, password: env.DB_PASSWORD, connectionLimit }
+    db: { host: dbHost, port: dbPort, user, database, password: env.DB_PASSWORD, connectionLimit },
+    trustProxy,
+    auth: {
+      secret,
+      secure: mode === 'production',
+      maxAgeMs: integer(env, 'SESSION_MAX_AGE_MINUTES', 30, 1440) * 60_000,
+      loginMaxAttempts: integer(env, 'AUTH_LOGIN_MAX_ATTEMPTS', 10, 100),
+      loginWindowMs: integer(env, 'AUTH_LOGIN_WINDOW_MINUTES', 15, 60) * 60_000
+    }
   };
 }

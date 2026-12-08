@@ -21,8 +21,19 @@ Fill in the values for a dedicated development MySQL account and an existing dat
 | `DB_PASSWORD` | Must be present. An explicitly empty value is allowed in development and test only. |
 | `DB_NAME` | Required; an existing database name. |
 | `DB_CONNECTION_LIMIT` | `5`; integer from 1 to 1000. A saturated pool rejects new acquisitions immediately. |
+| `SESSION_SECRET` | Required; at least 32 bytes. Generate a random value locally and keep it private. |
+| `SESSION_MAX_AGE_MINUTES` | `30`; idle timeout, integer from 1 to 1440. |
+| `AUTH_LOGIN_MAX_ATTEMPTS` | `10`; requests per source IP per window, integer from 1 to 100. |
+| `AUTH_LOGIN_WINDOW_MINUTES` | `15`; integer from 1 to 60. |
+| `TRUST_PROXY` | Empty by default. Accepts a single exact IP for a trusted direct reverse proxy. |
 
-Load the schema manually when needed using the [database setup instructions](../database/README.md). Startup never creates, migrates, or seeds the database. It checks connectivity before it listens. The probe configures its SQL session to UTC and runs `SELECT 1`. Future queries must also initialize UTC on every checked-out connection. Keep the pool's driver time zone set to UTC for date conversions. MySQL connection attempts have a 2-second connect timeout and the complete probe has a 3-second deadline. The server gives in-flight requests up to 5 seconds to drain before closing remaining HTTP connections and closing the pool.
+On PowerShell, generate a random session secret directly into your clipboard and paste it into the local `.env`.
+
+```powershell
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('hex'))" | Set-Clipboard
+```
+
+Load the [schema or session migration](../database/README.md) manually. Startup never creates, migrates, or seeds the database. It checks connectivity before it listens. The probe configures its SQL session to UTC and runs `SELECT 1`. Code that relies on session-local timestamps must initialize UTC on checked-out connections. The driver uses UTC for date conversions, initial admin provisioning uses `UTC_TIMESTAMP(6)`, and session expiration uses epoch seconds. MySQL connection attempts have a 2-second connect timeout and the complete probe has a 3-second deadline. The server gives in-flight requests up to 5 seconds to drain before closing remaining HTTP connections, stopping session cleanup, and closing the pool.
 
 ```sh
 npm run dev
@@ -31,7 +42,7 @@ npm run check
 npm test
 ```
 
-Use `npm run dev` for Node's watch mode or `npm start` for a normal launch. Use `npm.cmd` in PowerShell if policy blocks the npm PowerShell wrapper. Tests use ephemeral local HTTP ports and an injected database probe, so they do not need a configured MySQL account.
+Use `npm run dev` for Node's watch mode or `npm start` for a normal launch. Use `npm.cmd` in PowerShell if policy blocks the npm PowerShell wrapper. Tests use ephemeral local HTTP ports, injected repositories, and an isolated in-memory session store. A configured MySQL account is only needed to run the application or CLI for real.
 
 | Local URL | Behavior |
 | --- | --- |
@@ -45,8 +56,9 @@ Use `npm run dev` for Node's watch mode or `npm start` for a normal launch. Use 
 - **Connection refused.** Start MySQL and verify `DB_HOST` and `DB_PORT`.
 - **Access denied.** Check the account, password, allowed client host, and privileges on the chosen database. Avoid putting credentials in shell command lines or issue reports.
 - **Unknown database.** Correct `DB_NAME` or create and initialize the intended development database manually.
+- **Authentication returns 503 while readiness returns 200.** Confirm that the session-table migration has been applied and the runtime account can read and write `auth_sessions`.
 - **HTTP address in use.** Pick an available `PORT` or stop the conflicting local process.
 
 ### Current limits
 
-Business routes, authentication, schema migrations, uploads, and analytics are deferred. The instructor and admin HTML placeholders are public files; authorization for private data belongs in the backend. The API accepts uncompressed JSON bodies up to 32 KiB. A deployment using remote MySQL must configure TLS with certificate verification before use.
+Authentication endpoints and initial admin provisioning are documented in [authentication](authentication.md). Business routes, account management, role and ownership enforcement, and frontend sign-in are deferred. The instructor and admin HTML placeholders are public files; authorization for private data belongs in the backend. The API accepts uncompressed JSON bodies up to 32 KiB. Production authentication requires HTTPS. A deployment using remote MySQL must configure TLS with certificate verification before use.

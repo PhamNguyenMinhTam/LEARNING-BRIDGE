@@ -31,4 +31,6 @@ The guide row holds current status. The append-only application lifecycle log re
 
 ## Deferred
 
-No session tables, learner accounts, classes, organizations, full guide revisions, stored learner results, analytics identity, or cross-guide resource sharing. The event schema omits participant codes. A voluntary longitudinal code would require a later pilot decision and a schema change. File existence and delivery are application and storage responsibilities.
+No learner accounts, classes, organizations, full guide revisions, stored learner results, analytics identity, or cross-guide resource sharing. The event schema omits participant codes. A voluntary longitudinal code would require a later pilot decision and a schema change. File existence and delivery are application and storage responsibilities.
+
+Step 4.1 adds `auth_sessions` as a dedicated store table with an expiration index. It is separate from the guide model and can hold anonymous CSRF sessions. The backend checks user status against `users` on protected requests. See [authentication](../authentication.md).

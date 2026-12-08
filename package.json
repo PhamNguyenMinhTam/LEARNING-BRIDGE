@@ -10,10 +10,14 @@
     "start": "node --env-file-if-exists=.env server/server.js",
     "dev": "node --watch --env-file-if-exists=.env server/server.js",
     "check": "node scripts/check-syntax.js",
-    "test": "node --test test/foundation.test.js"
+    "test": "node --test test/foundation.test.js test/auth.test.js",
+    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js"
   },
   "dependencies": {
     "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
     "mysql2": "^3.26.1"
   }
 }
