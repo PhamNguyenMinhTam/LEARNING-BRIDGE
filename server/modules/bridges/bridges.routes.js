@@ -7,9 +7,10 @@ import { createBridgesController } from './bridges.controller.js';
 import { createCoverageRouter } from './coverage.routes.js';
 import { createStudyPlansRouter } from './study-plans.routes.js';
 import { createSelfCheckRouter } from './self-check.routes.js';
+import { createGuideLifecycleRouter } from './guide-lifecycle.routes.js';
 
 export function createBridgesRouter({ session, authRepository, repository, resourcesRepository,
-  coverageRepository, studyPlansRepository, selfCheck, pdf }) {
+  coverageRepository, studyPlansRepository, selfCheck, lifecycle, pdf }) {
   const router = Router();
   const controller = createBridgesController(repository);
   router.use(session.requireSecure, session.load, requireAuthentication(authRepository, session.clearCookie),
@@ -31,5 +32,6 @@ export function createBridgesRouter({ session, authRepository, repository, resou
   if (coverageRepository) router.use('/:guideId', createCoverageRouter(coverageRepository));
   if (studyPlansRepository) router.use('/:guideId', createStudyPlansRouter(studyPlansRepository));
   if (selfCheck) router.use('/:guideId', createSelfCheckRouter(selfCheck));
+  if (lifecycle) router.use('/:guideId', createGuideLifecycleRouter(lifecycle));
   return router;
 }

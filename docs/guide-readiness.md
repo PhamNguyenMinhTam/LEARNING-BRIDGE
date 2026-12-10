@@ -14,4 +14,4 @@ Blocking checks cover guide information and the primary reference, learning requ
 
 Warnings flag disclosed unresolved gaps, resources outside the study steps, requirements without a direct self-check, and the limits of automatic checks. Listed resources still need complete metadata. Readiness provides structural checks only. Academic correctness requires human review.
 
-The aggregate loader and validator can be reused within a future submission transaction. Step 7.1 will implement submission and revision requests. No learner grades are stored.
+[Submission](guide-submission.md) reruns the same aggregate loader and validator after locking the guide within the write transaction. No learner grades are stored.

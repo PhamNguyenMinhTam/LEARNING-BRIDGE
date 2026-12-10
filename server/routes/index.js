@@ -24,6 +24,7 @@ export function createApiRouter({ checkDatabase, auth, instructorsRepository, au
         resourcesRepository: authoring.resourcesRepository, coverageRepository: authoring.coverageRepository,
         studyPlansRepository: authoring.studyPlansRepository,
         selfCheck: authoring.selfCheck,
+        lifecycle: authoring.lifecycle,
         pdf: authoring.pdf
       }));
       router.use('/subjects', createSubjectsRouter({

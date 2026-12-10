@@ -11,6 +11,7 @@ import { createCoverageRepository } from './modules/bridges/coverage.repository.
 import { createStudyPlansRepository } from './modules/bridges/study-plans.repository.js';
 import { createSelfCheckRepository } from './modules/bridges/self-check.repository.js';
 import { createGuidePreviewRepository } from './modules/bridges/guide-preview.repository.js';
+import { createGuideLifecycleRepository } from './modules/bridges/guide-lifecycle.repository.js';
 import { createResourcesRepository } from './modules/resources/resources.repository.js';
 import { createPdfStorage } from './modules/resources/pdf-storage.js';
 import { createLessonsRepository } from './modules/lessons/lessons.repository.js';
@@ -125,6 +126,7 @@ try {
         bridgesRepository: createBridgesRepository(pool),
         coverageRepository: createCoverageRepository(pool),
         studyPlansRepository: createStudyPlansRepository(pool),
+        lifecycle: createGuideLifecycleRepository(pool, storage.checkStoredPdf),
         selfCheck: {
           questions: createSelfCheckRepository(pool),
           preview: createGuidePreviewRepository(pool),

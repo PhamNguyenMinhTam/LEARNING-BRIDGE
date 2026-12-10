@@ -92,6 +92,10 @@ The existing requirement PATCH supports [manual summaries and optional supplemen
 
 See [self-check authoring](self-check-questions.md) and [owner preview and readiness](guide-readiness.md).
 
+## Implemented instructor lifecycle
+
+Under /api/bridges/:guideId, POST /submit sends an eligible guide to review, POST /start-revision returns a published guide to draft, and GET /history lists lifecycle events. See the [instructor lifecycle contract](guide-submission.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |

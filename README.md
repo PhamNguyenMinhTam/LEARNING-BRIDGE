@@ -34,4 +34,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Self-check authoring](docs/self-check-questions.md) and [owner preview and readiness](docs/guide-readiness.md)
 
-The next task is **Step 7.1 — Submit Guides and Request Revisions**.
+- [Instructor submission, revision, and history](docs/guide-submission.md)
+
+The next task is **Step 7.2 — Admin Review, Publication, Hiding, and Returning Hidden Guides for Revision**.

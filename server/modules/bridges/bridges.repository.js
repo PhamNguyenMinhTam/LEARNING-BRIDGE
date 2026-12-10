@@ -63,13 +63,17 @@ async function asInstructor(pool, userId, write, beforeCommit) {
   }
 }
 
-function edit(pool, userId, guideId, operation, beforeCommit) {
+export function writeOwnedGuide(pool, userId, guideId, action, operation, beforeCommit) {
   return asInstructor(pool, userId, async (connection, actor) => {
     const guide = await selectGuide(connection, guideId, true);
-    const denial = bridgeAccessDenial('edit', actor, guide);
+    const denial = bridgeAccessDenial(action, actor, guide);
     if (denial) return { denial };
-    return operation(connection);
+    return operation(connection, guide);
   }, beforeCommit);
+}
+
+function edit(pool, userId, guideId, operation, beforeCommit) {
+  return writeOwnedGuide(pool, userId, guideId, 'edit', operation, beforeCommit);
 }
 
 export function writeGuideChild(pool, userId, guideId, operation, beforeCommit) {
