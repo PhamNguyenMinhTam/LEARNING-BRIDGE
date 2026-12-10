@@ -20,7 +20,7 @@ mysql --user=YOUR_LOCAL_USER --password --default-character-set=utf8mb4 --databa
 
 Load the seed only for development against a fresh schema. It uses an InnoDB transaction. Use batch input without `--force`, so an error stops the client and disconnecting rolls back any open seed transaction. MySQL DDL commits independently of the seed transaction, so a partially applied schema needs inspection before reapplying. These files perform no destructive reset.
 
-All timestamps use UTC. The SQL files set the session time zone to `+00:00`. Application writes must use UTC. The application must explicitly update `guides.updated_at` when guide content or lifecycle state changes. Authentication session expiration uses Unix epoch seconds.
+All timestamps use UTC. The SQL files set the session time zone to `+00:00`. Application writes must use UTC. Content writes update `guides.updated_at`. Lifecycle-only changes preserve it and record their times in `guide_lifecycle_events.occurred_at`. Authentication session expiration uses Unix epoch seconds.
 
 ## Existing Phase 1 databases
 
@@ -31,6 +31,12 @@ mysql --user=YOUR_LOCAL_USER --password --default-character-set=utf8mb4 --databa
 ```
 
 The migration adds only `auth_sessions`. The application never runs it automatically. Grant the runtime MySQL account appropriate read and write access to the session table. For initial admin provisioning, follow the [authentication guide](../docs/authentication.md#setup-and-initial-admin); the demonstration seed includes a disabled admin and is unsuitable for testing initial provisioning.
+
+Before deploying Step 7.2 to an existing database, manually apply the following migration once. Fresh installations already include the column. Existing approvals retain unknown administrative confirmations as NULL.
+
+```sh
+mysql --user=YOUR_LOCAL_USER --password --default-character-set=utf8mb4 --database=YOUR_EXISTING_DB < database/migrations/002-admin-review-checks.sql
+```
 
 ## Demo fixtures
 

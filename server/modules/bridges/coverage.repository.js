@@ -1,5 +1,5 @@
 import { writeGuideChild } from './bridges.repository.js';
-import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
+import { readGuideSnapshot } from './bridge-snapshot.js';
 
 const pair = `guide_id = CAST(? AS UNSIGNED) AND requirement_id = CAST(? AS UNSIGNED)
   AND resource_id = CAST(? AS UNSIGNED)`;
@@ -32,7 +32,7 @@ function editPair(pool, actorId, guideId, requirementId, resourceId, write) {
 export function createCoverageRepository(pool) {
   return {
     read(actor, guideId, matrix = false) {
-      return readOwnedGuideSnapshot(pool, actor, guideId, async (db, guide) => {
+      return readGuideSnapshot(pool, actor, guideId, async (db, guide) => {
         const mappings = await listMappings(db, guideId);
         if (!matrix) return { data: { mappings } };
 

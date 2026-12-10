@@ -1,5 +1,5 @@
 import { writeGuideChild } from './bridges.repository.js';
-import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
+import { readGuideSnapshot } from './bridge-snapshot.js';
 import { matchesOrder, maxChildPosition, moveToTemporaryPositions, setPositions } from './guide-order.js';
 import { maxQuestions } from './self-check.validation.js';
 
@@ -88,7 +88,7 @@ function moveQuestions(db, guideId, current, ids) {
 export function createSelfCheckRepository(pool) {
   return {
     read(actor, guideId) {
-      return readOwnedGuideSnapshot(pool, actor, guideId, async db =>
+      return readGuideSnapshot(pool, actor, guideId, async db =>
         ({ data: { questions: await listQuestions(db, guideId) } }));
     },
     create(actorId, guideId, input) {

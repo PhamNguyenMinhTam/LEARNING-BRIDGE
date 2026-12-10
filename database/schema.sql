@@ -195,6 +195,7 @@ CREATE TABLE guide_lifecycle_events (
     reason TEXT NULL,
     subject_review_performed TINYINT UNSIGNED NULL,
     subject_reviewer VARCHAR(240) NULL,
+    admin_review_checks JSON NULL,
     occurred_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     PRIMARY KEY (id),
     KEY ix_lifecycle_guide_time (guide_id, occurred_at, id),

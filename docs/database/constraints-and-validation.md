@@ -20,6 +20,6 @@ The [business rules](../business-rules.md) and [guide lifecycle](../guide-lifecy
 
 1. Begin a transaction. For authenticated writes, lock and validate the actor's account row first. Lock the guide by primary key using `SELECT ... FOR UPDATE`, then verify ownership where required. Use the same account-row lock for deactivation. All authoring mutations and status changes follow the same lock order so child rows cannot change between validation and transition.
 2. Validate the current state, requested transition, reason, and start-revision acknowledgement as applicable. Re-evaluate editable status before saving content. For submit/resubmit check all submission requirements while the guide is locked; for approval recheck completeness and record the admin's readiness and subject-matter review decision. External availability should be checked manually without holding a database lock during external I/O.
-3. Update the guide and its UTC update time and insert the lifecycle event. Commit both writes together or roll back both. Fresh reads and file requests must use the committed state. A separate published snapshot does not exist.
+3. Update the guide status and insert the lifecycle event with a UTC timestamp. Preserve the guide content update time. Commit both writes together or roll back both. Fresh reads and file requests must use the committed state. A separate published snapshot does not exist.
 
 See the [design decisions](design-decisions.md) for deletion and ordering details.

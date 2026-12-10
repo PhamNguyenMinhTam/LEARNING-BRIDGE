@@ -6,6 +6,7 @@ import { checkDatabase, closePool, createPool } from './config/database.js';
 import { createMysqlSessionStore, scheduleExpiredSessionCleanup } from './config/session.js';
 import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
+import { createReviewsRepository } from './modules/reviews/reviews.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
 import { createCoverageRepository } from './modules/bridges/coverage.repository.js';
 import { createStudyPlansRepository } from './modules/bridges/study-plans.repository.js';
@@ -122,6 +123,7 @@ try {
       checkDatabase: () => checkDatabase(pool),
       trustProxy: config.trustProxy,
       instructorsRepository: createInstructorsRepository(pool),
+      reviewsRepository: createReviewsRepository(pool, storage.checkStoredPdf),
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
         coverageRepository: createCoverageRepository(pool),

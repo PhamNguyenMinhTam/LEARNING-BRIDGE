@@ -1,7 +1,7 @@
 import { bridgeAccessDenial } from './bridge-policy.js';
 import { createBridgesRepository } from './bridges.repository.js';
 
-export async function readOwnedGuideSnapshot(pool, actor, guideId, read) {
+export async function readGuideSnapshot(pool, actor, guideId, read, action = 'readInternal') {
   const connection = await pool.getConnection();
   let started = false;
   let reusable = false;
@@ -10,8 +10,9 @@ export async function readOwnedGuideSnapshot(pool, actor, guideId, read) {
     await connection.query('START TRANSACTION WITH CONSISTENT SNAPSHOT, READ ONLY');
     started = true;
     const guide = await createBridgesRepository(connection).findAuthorizationGuide(guideId);
-    const denial = bridgeAccessDenial('readInternal', actor, guide);
-    const result = denial ? { denial } : await read(connection, { id: guide.id, status: guide.status });
+    const accessDenial = operation => bridgeAccessDenial(operation, actor, guide);
+    const denial = accessDenial(action);
+    const result = denial ? { denial } : await read(connection, { id: guide.id, status: guide.status }, accessDenial);
     await connection.commit();
     reusable = true;
     return result;

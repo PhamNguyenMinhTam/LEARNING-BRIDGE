@@ -37,7 +37,7 @@ test('lifecycle writes lock the account and guide, roll back either failed write
           return [{ affectedRows: 1 }];
         }
         if (operation === 'INSERT') {
-          assert.deepEqual(values, [guideId, '1', 'start_revision', 'published', 'draft']);
+          assert.deepEqual(values, [guideId, '1', 'start_revision', 'published', 'draft', null, null, null, null]);
           return [{}];
         }
         return [[{ updatedAt: 'content-time', occurredAt: 'event-time' }]];

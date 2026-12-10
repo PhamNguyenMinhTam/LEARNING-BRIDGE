@@ -1,4 +1,4 @@
-import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
+import { readGuideSnapshot } from './bridge-snapshot.js';
 import { listRequirements } from './requirements.repository.js';
 import { listMappings } from './coverage.repository.js';
 import { listSteps } from './study-plans.repository.js';
@@ -50,7 +50,7 @@ export function toGuidePreview({ resources, ...aggregate }) {
 export function createGuidePreviewRepository(pool) {
   return {
     read(actor, guideId) {
-      return readOwnedGuideSnapshot(pool, actor, guideId, async db =>
+      return readGuideSnapshot(pool, actor, guideId, async db =>
         ({ data: await loadGuideAggregate(db, guideId) }));
     }
   };

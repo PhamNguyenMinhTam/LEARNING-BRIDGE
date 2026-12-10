@@ -6,7 +6,7 @@ import { isGuideState } from './bridge-policy.js';
 export const maxRequirements = 100;
 export const maxStudySteps = 100;
 
-function text(max, required = false) {
+export function text(max, required = false) {
   return value => {
     if (value === null && !required) return null;
     if (typeof value !== 'string') return undefined;

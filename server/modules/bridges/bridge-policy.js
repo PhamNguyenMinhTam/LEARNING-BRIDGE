@@ -9,6 +9,7 @@ export function isGuideState(value) {
 
 const actions = new Map([
   ['readInternal', {}],
+  ['readReview', { role: 'admin' }],
   ['edit', { role: 'instructor', states: editable }],
   ['submit', { role: 'instructor', states: editable }],
   ['startRevision', { role: 'instructor', states: ['published'] }],

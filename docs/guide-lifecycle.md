@@ -24,4 +24,4 @@ Saving an editable draft or changes-requested guide preserves its state. The own
 
 For admin decisions, retain reviewer, action, timestamp, and reason where required. These records are decision history, not content snapshots. Visibility changes govern future access; previously downloaded files may remain with learners. See [BR-011–BR-017](business-rules.md#ownership-publication-and-review).
 
-Step 7.1 implements the instructor [submission, revision, and history endpoints](guide-submission.md). The content timestamp stays fixed on a lifecycle-only transition. The event timestamp records the transition, including historical publication. Admin transitions are planned for Step 7.2.
+Step 7.1 implements the instructor [submission, revision, and history endpoints](guide-submission.md). The content timestamp stays fixed on a lifecycle-only transition. The event timestamp records the transition, including historical publication. Step 7.2 implements [admin review, publication, and moderation](admin-review.md).

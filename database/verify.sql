@@ -133,7 +133,7 @@ GROUP BY g.id, g.status, issues.issue
 ORDER BY g.id, issues.issue;
 
 SELECT e.guide_id, e.action, e.previous_status, e.next_status, u.display_name AS actor,
-       e.reason, e.subject_review_performed, e.subject_reviewer, e.occurred_at
+       e.reason, e.subject_review_performed, e.subject_reviewer, e.admin_review_checks, e.occurred_at
 FROM guide_lifecycle_events AS e JOIN users AS u ON u.id = e.actor_id
 ORDER BY e.guide_id, e.occurred_at, e.id;
 

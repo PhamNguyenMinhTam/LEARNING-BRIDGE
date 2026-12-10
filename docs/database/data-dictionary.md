@@ -75,7 +75,7 @@ No user foreign key is present because this is a session-store table that also h
 | `primary_url` | `VARCHAR(2048)` | Yes | `NULL` | — | Official URL when available. |
 | `status` | `VARCHAR(20) CHARACTER SET ascii COLLATE ascii_bin` | No | `'draft'` | Check, index | Current lifecycle state and source of public visibility. |
 | `created_at` | `DATETIME(6)` | No | `CURRENT_TIMESTAMP(6)` | — | Creation time. |
-| `updated_at` | `DATETIME(6)` | No | `CURRENT_TIMESTAMP(6)` | — | Last update time. The application updates this on content edits and transitions. |
+| `updated_at` | `DATETIME(6)` | No | `CURRENT_TIMESTAMP(6)` | — | Last update time. The application updates this on content edits. Lifecycle-only transitions use the event timestamp. |
 
 **Keys and checks**
 
@@ -237,6 +237,7 @@ No user foreign key is present because this is a session-store table that also h
 | `reason` | `TEXT` | Yes | `NULL` | — | Decision reason when required; optional otherwise. |
 | `subject_review_performed` | `TINYINT UNSIGNED` | Yes | `NULL` | Check | Approval records yes or no. Other actions leave it empty. |
 | `subject_reviewer` | `VARCHAR(240)` | Yes | `NULL` | Check | Reviewer attribution when subject-matter review occurred; no separate account role. |
+| `admin_review_checks` | `JSON` | Yes | `NULL` | — | Four boolean administrative confirmations for Step 7.2 approvals. NULL means unknown for legacy approvals and unused for other transitions. |
 | `occurred_at` | `DATETIME(6)` | No | `CURRENT_TIMESTAMP(6)` | Index | When the action occurred. |
 
 **Keys and checks**

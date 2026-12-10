@@ -96,13 +96,16 @@ See [self-check authoring](self-check-questions.md) and [owner preview and readi
 
 Under /api/bridges/:guideId, POST /submit sends an eligible guide to review, POST /start-revision returns a published guide to draft, and GET /history lists lifecycle events. See the [instructor lifecycle contract](guide-submission.md).
 
+## Implemented admin review
+
+The admin-only /api/reviews namespace provides the review queue, guide detail, lifecycle history, approval, change requests, hiding, and returning hidden guides to draft. See the [admin review contract](admin-review.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization and public selection. |
 | `/api/bridges` | Public guide discovery and self-check questions. |
-| `/api/reviews` | Review decisions and publication transitions |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 

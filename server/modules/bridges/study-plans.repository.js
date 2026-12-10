@@ -1,5 +1,5 @@
 import { writeGuideChild } from './bridges.repository.js';
-import { readOwnedGuideSnapshot } from './bridge-snapshot.js';
+import { readGuideSnapshot } from './bridge-snapshot.js';
 import { listRequirements } from './requirements.repository.js';
 import { matchesOrder, maxChildPosition, setPositions } from './guide-order.js';
 import { maxStudySteps } from './bridge-validation.js';
@@ -79,7 +79,7 @@ export function planIssues(requirements, steps, resources) {
 export function createStudyPlansRepository(pool) {
   return {
     read(actor, guideId, plan = false) {
-      return readOwnedGuideSnapshot(pool, actor, guideId, async (db, guide) => {
+      return readGuideSnapshot(pool, actor, guideId, async (db, guide) => {
         const steps = await listSteps(db, guideId);
         if (!plan) return { data: { steps } };
         const requirements = await listRequirements(db, guideId);

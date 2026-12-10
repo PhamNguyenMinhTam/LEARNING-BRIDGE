@@ -6,13 +6,17 @@ import { createInstructorsRouter } from '../modules/instructors/instructors.rout
 import { createBridgesRouter } from '../modules/bridges/bridges.routes.js';
 import { createSubjectsRouter } from '../modules/subjects/subjects.routes.js';
 import { createPdfFileRouter } from '../modules/resources/pdf-file.routes.js';
+import { createReviewsRouter } from '../modules/reviews/reviews.routes.js';
 
-export function createApiRouter({ checkDatabase, auth, instructorsRepository, authoring }) {
+export function createApiRouter({ checkDatabase, auth, instructorsRepository, reviewsRepository, authoring }) {
   const router = Router();
   router.use(createHealthRouter({ checkDatabase }));
   if (auth) {
     const session = createSessionAccess(auth.store, auth.config);
     router.use('/auth', createAuthRouter({ repository: auth.repository, config: auth.config, session }));
+    if (reviewsRepository) {
+      router.use('/reviews', createReviewsRouter({ session, authRepository: auth.repository, repository: reviewsRepository }));
+    }
     if (instructorsRepository) {
       router.use('/instructors', createInstructorsRouter({
         session, authRepository: auth.repository, repository: instructorsRepository

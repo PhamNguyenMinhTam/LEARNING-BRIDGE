@@ -33,7 +33,7 @@ async function selectableLesson(db, lessonId) {
   return rows.length === 1;
 }
 
-async function asInstructor(pool, userId, write, beforeCommit) {
+async function writeAsActor(pool, userId, action, write, beforeCommit) {
   const connection = await pool.getConnection();
   let discard = false;
   try {
@@ -42,7 +42,7 @@ async function asInstructor(pool, userId, write, beforeCommit) {
       'SELECT role, is_active AS active FROM users WHERE id = CAST(? AS UNSIGNED) FOR UPDATE', [userId]
     );
     const actor = account?.active === 1 ? { id: userId, role: account.role } : null;
-    const denial = bridgeActorDenial('edit', actor);
+    const denial = bridgeActorDenial(action, actor);
     const result = denial ? { denial } : await write(connection, actor);
     if (result.denial) await connection.rollback();
     else {
@@ -63,8 +63,8 @@ async function asInstructor(pool, userId, write, beforeCommit) {
   }
 }
 
-export function writeOwnedGuide(pool, userId, guideId, action, operation, beforeCommit) {
-  return asInstructor(pool, userId, async (connection, actor) => {
+export function writeLockedGuide(pool, userId, guideId, action, operation, beforeCommit) {
+  return writeAsActor(pool, userId, action, async (connection, actor) => {
     const guide = await selectGuide(connection, guideId, true);
     const denial = bridgeAccessDenial(action, actor, guide);
     if (denial) return { denial };
@@ -73,7 +73,7 @@ export function writeOwnedGuide(pool, userId, guideId, action, operation, before
 }
 
 function edit(pool, userId, guideId, operation, beforeCommit) {
-  return writeOwnedGuide(pool, userId, guideId, 'edit', operation, beforeCommit);
+  return writeLockedGuide(pool, userId, guideId, 'edit', operation, beforeCommit);
 }
 
 export function writeGuideChild(pool, userId, guideId, operation, beforeCommit) {
@@ -127,7 +127,7 @@ export function createBridgesRepository(pool) {
     },
 
     create(userId, input) {
-      return asInstructor(pool, userId, async connection => {
+      return writeAsActor(pool, userId, 'edit', async connection => {
         if (!await selectableLesson(connection, input.lessonId)) return { denial: 400, reason: 'lesson' };
         const fields = Object.entries(guideColumns).filter(([key]) => Object.hasOwn(input, key));
         await connection.execute(

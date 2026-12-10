@@ -36,4 +36,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Instructor submission, revision, and history](docs/guide-submission.md)
 
-The next task is **Step 7.2 — Admin Review, Publication, Hiding, and Returning Hidden Guides for Revision**.
+- [Admin review, publication, and moderation](docs/admin-review.md)
+
+The next task is **Step 8.1 — Public Subject/Lesson Discovery and Published Guide Search**.
