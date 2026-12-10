@@ -108,12 +108,15 @@ The anonymous /api/public namespace provides published-only subject and lesson d
 
 GET /api/public/bridges/:guideId returns the current published guide, safe resource links and self-check content. See the [public detail contract](public-guide-detail.md).
 
+## Implemented feedback
+
+POST /api/public/bridges/:guideId/feedback accepts anonymous reports. The admin-only /api/feedback namespace supports private list, detail and resolution. See the [feedback contract](feedback.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization. |
-| `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 
 The reusable [authorization policies](authorization.md) are implemented for role, guide, and resource checks. Business writes must recheck access inside their transaction. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).

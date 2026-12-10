@@ -50,3 +50,5 @@ Deleting a resource referenced by a coverage mapping, study step, requirement su
 ## Public guide detail
 
 The [public detail API](public-guide-detail.md) returns validated external link targets and controlled PDF URLs with safe display metadata. The PDF endpoint rechecks guide visibility on every request.
+
+Resources referenced by [learner feedback](feedback.md) remain protected from deletion with RESOURCE_IN_USE after resolution.

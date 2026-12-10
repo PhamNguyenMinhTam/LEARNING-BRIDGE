@@ -1,4 +1,5 @@
 import { bridgeAccessDenial, bridgeActorDenial } from './bridge-policy.js';
+import { writeTransaction } from '../../config/database-transaction.js';
 import {
   deleteRequirement, insertRequirement, listRequirements, reorderRequirements, updateRequirement
 } from './requirements.repository.js';
@@ -25,6 +26,10 @@ async function selectGuide(db, guideId, lock = false) {
   return guide;
 }
 
+export function lockGuide(db, guideId) {
+  return selectGuide(db, guideId, true);
+}
+
 async function selectableLesson(db, lessonId) {
   if (lessonId === undefined || lessonId === null) return true;
   const [rows] = await db.execute(
@@ -34,38 +39,19 @@ async function selectableLesson(db, lessonId) {
 }
 
 async function writeAsActor(pool, userId, action, write, beforeCommit) {
-  const connection = await pool.getConnection();
-  let discard = false;
-  try {
-    await connection.beginTransaction();
+  return writeTransaction(pool, async connection => {
     const [[account]] = await connection.execute(
       'SELECT role, is_active AS active FROM users WHERE id = CAST(? AS UNSIGNED) FOR UPDATE', [userId]
     );
     const actor = account?.active === 1 ? { id: userId, role: account.role } : null;
     const denial = bridgeActorDenial(action, actor);
-    const result = denial ? { denial } : await write(connection, actor);
-    if (result.denial) await connection.rollback();
-    else {
-      beforeCommit?.();
-      await connection.commit();
-    }
-    return result;
-  } catch (error) {
-    try {
-      await connection.rollback();
-    } catch {
-      discard = true;
-    }
-    throw error;
-  } finally {
-    if (discard) connection.destroy();
-    else connection.release();
-  }
+    return denial ? { denial } : write(connection, actor);
+  }, beforeCommit);
 }
 
 export function writeLockedGuide(pool, userId, guideId, action, operation, beforeCommit) {
   return writeAsActor(pool, userId, action, async (connection, actor) => {
-    const guide = await selectGuide(connection, guideId, true);
+    const guide = await lockGuide(connection, guideId);
     const denial = bridgeAccessDenial(action, actor, guide);
     if (denial) return { denial };
     return operation(connection, guide);

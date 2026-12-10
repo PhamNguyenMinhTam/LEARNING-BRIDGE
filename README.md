@@ -42,4 +42,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Public guide detail and resource access](docs/public-guide-detail.md)
 
-The next task is **Step 8.3 — Learner Feedback and Admin Feedback Handling**.
+- [Learner feedback and admin handling](docs/feedback.md)
+
+The next task is **Step 8.4 — Minimal Pilot Events and Admin Pilot Summary**.

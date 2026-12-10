@@ -10,7 +10,7 @@
     "start": "node --env-file-if-exists=.env server/server.js",
     "dev": "node --watch --env-file-if-exists=.env server/server.js",
     "check": "node scripts/check-syntax.js",
-    "test": "node --test test/foundation.test.js test/auth.test.js test/authorization.test.js test/instructors.test.js test/guide-authoring.test.js test/resources.test.js test/pdf-storage.test.js test/coverage.test.js test/study-plans.test.js test/self-check.test.js test/guide-lifecycle.test.js test/reviews.test.js test/discovery.test.js",
+    "test": "node --test test/foundation.test.js test/auth.test.js test/authorization.test.js test/instructors.test.js test/guide-authoring.test.js test/resources.test.js test/pdf-storage.test.js test/coverage.test.js test/study-plans.test.js test/self-check.test.js test/guide-lifecycle.test.js test/reviews.test.js test/discovery.test.js test/feedback.test.js",
     "storage:cleanup": "node --env-file-if-exists=.env scripts/cleanup-storage.js",
     "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js"
   },

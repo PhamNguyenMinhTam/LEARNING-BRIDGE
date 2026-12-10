@@ -47,6 +47,13 @@ export function readConfig(env) {
     || ['0.0.0.0', '::'].includes(trustProxy))) {
     throw new ConfigError('TRUST_PROXY must be empty or a single trusted proxy IP address.');
   }
+  const origin = env.FEEDBACK_APP_ORIGIN?.trim() || undefined;
+  if (origin) {
+    const parsed = URL.parse(origin);
+    if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== origin) {
+      throw new ConfigError('FEEDBACK_APP_ORIGIN must be an HTTP or HTTPS origin without a path.');
+    }
+  }
 
   return {
     mode,
@@ -55,6 +62,12 @@ export function readConfig(env) {
     db: { host: dbHost, port: dbPort, user, database, password: env.DB_PASSWORD, connectionLimit },
     trustProxy,
     pdfMaxBytes: integer(env, 'PDF_UPLOAD_MAX_MIB', 10, 25) * 1024 * 1024,
+    feedback: {
+      origin,
+      windowMs: integer(env, 'FEEDBACK_WINDOW_SECONDS', 60, 3600) * 1000,
+      clientLimit: integer(env, 'FEEDBACK_CLIENT_LIMIT', 5, 1000),
+      globalLimit: integer(env, 'FEEDBACK_GLOBAL_LIMIT', 60, 10000)
+    },
     auth: {
       secret,
       secure: mode === 'production',

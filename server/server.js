@@ -8,6 +8,7 @@ import { createAuthRepository } from './modules/auth/auth.repository.js';
 import { createInstructorsRepository } from './modules/instructors/instructors.repository.js';
 import { createReviewsRepository } from './modules/reviews/reviews.repository.js';
 import { createDiscoveryRepository } from './modules/discovery/discovery.repository.js';
+import { createFeedbackRepository } from './modules/feedback/feedback.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
 import { createCoverageRepository } from './modules/bridges/coverage.repository.js';
 import { createStudyPlansRepository } from './modules/bridges/study-plans.repository.js';
@@ -126,6 +127,8 @@ try {
       instructorsRepository: createInstructorsRepository(pool),
       reviewsRepository: createReviewsRepository(pool, storage.checkStoredPdf),
       discoveryRepository: createDiscoveryRepository(pool),
+      feedbackRepository: createFeedbackRepository(pool),
+      feedbackConfig: config.feedback,
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
         coverageRepository: createCoverageRepository(pool),

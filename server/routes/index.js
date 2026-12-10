@@ -8,14 +8,19 @@ import { createSubjectsRouter } from '../modules/subjects/subjects.routes.js';
 import { createPdfFileRouter } from '../modules/resources/pdf-file.routes.js';
 import { createReviewsRouter } from '../modules/reviews/reviews.routes.js';
 import { createDiscoveryRouter } from '../modules/discovery/discovery.routes.js';
+import { createAdminFeedbackRouter } from '../modules/feedback/feedback.routes.js';
 
-export function createApiRouter({ checkDatabase, auth, instructorsRepository, reviewsRepository, discoveryRepository, authoring }) {
+export function createApiRouter({ checkDatabase, auth, instructorsRepository, reviewsRepository, discoveryRepository,
+  feedbackRepository, authoring }) {
   const router = Router();
   router.use(createHealthRouter({ checkDatabase }));
   if (discoveryRepository) router.use('/public', createDiscoveryRouter(discoveryRepository));
   if (auth) {
     const session = createSessionAccess(auth.store, auth.config);
     router.use('/auth', createAuthRouter({ repository: auth.repository, config: auth.config, session }));
+    if (feedbackRepository) {
+      router.use('/feedback', createAdminFeedbackRouter({ session, authRepository: auth.repository, repository: feedbackRepository }));
+    }
     if (reviewsRepository) {
       router.use('/reviews', createReviewsRouter({ session, authRepository: auth.repository, repository: reviewsRepository }));
     }
