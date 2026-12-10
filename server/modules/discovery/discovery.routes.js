@@ -8,5 +8,6 @@ export function createDiscoveryRouter(repository) {
   router.get('/subjects', controller.subjects);
   router.get('/subjects/:subjectId/lessons', controller.lessons);
   router.get('/bridges', controller.guides);
+  router.get('/bridges/:guideId', controller.detail);
   return router;
 }

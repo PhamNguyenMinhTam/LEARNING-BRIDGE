@@ -18,4 +18,4 @@ Optional `subjectId` and `lessonId` filters apply together. Unknown, nonpublic, 
 
 ## Visibility and consistency
 
-Only current `published` guides appear in search and counts. Instructor deactivation alone does not affect visibility. Each response uses a short read-only database snapshot for totals and rows. A later request uses a new snapshot, so hiding or starting a revision can change results and remove public catalog entries. Results describe visibility at read time. Future guide detail will check current visibility independently.
+Only current `published` guides appear in search and counts. Instructor deactivation alone does not affect visibility. Each response uses a short read-only database snapshot for totals and rows. A later request uses a new snapshot, so hiding or starting a revision can change results and remove public catalog entries. Results describe visibility at read time. [Public guide detail](public-guide-detail.md) checks current visibility independently.

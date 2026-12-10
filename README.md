@@ -40,4 +40,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Public subject and lesson discovery and published-guide search](docs/public-discovery.md)
 
-The next task is **Step 8.2 — Public Guide Detail and Learning Resource Access**.
+- [Public guide detail and resource access](docs/public-guide-detail.md)
+
+The next task is **Step 8.3 — Learner Feedback and Admin Feedback Handling**.

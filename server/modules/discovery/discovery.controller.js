@@ -2,6 +2,7 @@ import { sendApiError } from '../../middleware/error-handler.js';
 import { sendAccessDenial } from '../../middleware/authorize.js';
 import { isDatabaseId } from '../../utils/identity.js';
 import { readDiscoveryPage, readPublicSearch } from './discovery.validation.js';
+import { PublicGuideIntegrityError } from './public-guide.js';
 
 function sendPublicResult(res, data) {
   // Express's send/json helpers can turn a matching ETag into a 304.
@@ -14,6 +15,20 @@ function invalidQuery(res) {
 
 export function createDiscoveryController(service) {
   return {
+    async detail(req, res) {
+      const { guideId } = req.params;
+      if (!isDatabaseId(guideId)) return sendAccessDenial(res, 400);
+      try {
+        const data = await service.detail(guideId);
+        if (!data) return sendAccessDenial(res, 404);
+        return sendPublicResult(res, data);
+      } catch (error) {
+        if (!(error instanceof PublicGuideIntegrityError)) throw error;
+        console.warn('A published guide has invalid references or resource metadata.');
+        return sendApiError(res, 503, 'PUBLIC_GUIDE_UNAVAILABLE', 'This guide is temporarily unavailable.');
+      }
+    },
+
     async subjects(req, res) {
       const input = readDiscoveryPage(req.query);
       if (!input) return invalidQuery(res);

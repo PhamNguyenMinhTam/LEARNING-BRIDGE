@@ -1,3 +1,5 @@
+import { serializePublicGuide } from './public-guide.js';
+
 function pagination(input, total) {
   return { page: input.page, pageSize: input.pageSize, total, totalPages: Math.ceil(total / input.pageSize) };
 }
@@ -22,6 +24,11 @@ function guideSummary(row) {
 
 export function createDiscoveryService(repository) {
   return {
+    async detail(guideId) {
+      const aggregate = await repository.detail(guideId);
+      return aggregate ? serializePublicGuide(aggregate) : null;
+    },
+
     async subjects(input) {
       const { rows, total } = await repository.subjects(input);
       return { subjects: rows.map(catalogItem), pagination: pagination(input, total) };

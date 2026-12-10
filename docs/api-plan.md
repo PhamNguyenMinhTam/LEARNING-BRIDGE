@@ -104,12 +104,15 @@ The admin-only /api/reviews namespace provides the review queue, guide detail, l
 
 The anonymous /api/public namespace provides published-only subject and lesson discovery and guide search. See the [public discovery contract](public-discovery.md).
 
+### Public guide detail
+
+GET /api/public/bridges/:guideId returns the current published guide, safe resource links and self-check content. See the [public detail contract](public-guide-detail.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization. |
-| Public learning | Published guide detail, learning resource access, and self-checks. |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 

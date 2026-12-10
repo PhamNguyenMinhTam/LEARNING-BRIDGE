@@ -9,7 +9,7 @@ export async function listMappings(db, guideId) {
     `SELECT CAST(m.requirement_id AS CHAR) AS requirementId, CAST(m.resource_id AS CHAR) AS resourceId,
             m.coverage_level AS coverageLevel, m.reading_location AS readingLocation, m.explanation
      FROM coverage_mappings AS m
-     JOIN learning_requirements AS lr ON lr.guide_id = m.guide_id AND lr.id = m.requirement_id
+     LEFT JOIN learning_requirements AS lr ON lr.guide_id = m.guide_id AND lr.id = m.requirement_id
      WHERE m.guide_id = CAST(? AS UNSIGNED)
      ORDER BY lr.position, m.resource_id`, [guideId]
   );

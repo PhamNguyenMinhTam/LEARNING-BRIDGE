@@ -1,4 +1,5 @@
 import { readSnapshot } from '../../config/database-snapshot.js';
+import { loadGuideAggregate } from '../bridges/guide-preview.repository.js';
 
 const published = "g.status = 'published'";
 const catalog = `FROM guides AS g
@@ -17,6 +18,10 @@ function pageResults(pool, countSql, rowsSql, values, { page, pageSize }) {
 
 export function createDiscoveryRepository(pool) {
   return {
+    detail(guideId) {
+      return readSnapshot(pool, db => loadGuideAggregate(db, guideId, { publishedOnly: true }));
+    },
+
     subjects(pagination) {
       const source = `${catalog} WHERE ${published}`;
       return pageResults(pool,
