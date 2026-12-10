@@ -17,6 +17,16 @@ function integer(env, name, fallback, max) {
   return number;
 }
 
+function applicationOrigin(env, name, fallback) {
+  const value = env[name]?.trim() || fallback;
+  if (!value) return undefined;
+  const parsed = URL.parse(value);
+  if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== value) {
+    throw new ConfigError(`${name} must be an HTTP or HTTPS origin without a path.`);
+  }
+  return value;
+}
+
 export function readConfig(env) {
   const mode = env.NODE_ENV ?? 'development';
   if (!['development', 'test', 'production'].includes(mode)) {
@@ -47,12 +57,10 @@ export function readConfig(env) {
     || ['0.0.0.0', '::'].includes(trustProxy))) {
     throw new ConfigError('TRUST_PROXY must be empty or a single trusted proxy IP address.');
   }
-  const origin = env.FEEDBACK_APP_ORIGIN?.trim() || undefined;
-  if (origin) {
-    const parsed = URL.parse(origin);
-    if (!parsed || !['http:', 'https:'].includes(parsed.protocol) || parsed.origin !== origin) {
-      throw new ConfigError('FEEDBACK_APP_ORIGIN must be an HTTP or HTTPS origin without a path.');
-    }
+  const origin = applicationOrigin(env, 'FEEDBACK_APP_ORIGIN');
+  const pilotEnabled = env.PILOT_EVENTS_ENABLED ?? 'false';
+  if (!['true', 'false'].includes(pilotEnabled)) {
+    throw new ConfigError('PILOT_EVENTS_ENABLED must be true or false.');
   }
 
   return {
@@ -67,6 +75,13 @@ export function readConfig(env) {
       windowMs: integer(env, 'FEEDBACK_WINDOW_SECONDS', 60, 3600) * 1000,
       clientLimit: integer(env, 'FEEDBACK_CLIENT_LIMIT', 5, 1000),
       globalLimit: integer(env, 'FEEDBACK_GLOBAL_LIMIT', 60, 10000)
+    },
+    pilot: {
+      enabled: pilotEnabled === 'true',
+      origin: applicationOrigin(env, 'PILOT_APP_ORIGIN', origin),
+      windowMs: integer(env, 'PILOT_WINDOW_SECONDS', 60, 3600) * 1000,
+      clientLimit: integer(env, 'PILOT_CLIENT_LIMIT', 30, 1000),
+      globalLimit: integer(env, 'PILOT_GLOBAL_LIMIT', 300, 10000)
     },
     auth: {
       secret,

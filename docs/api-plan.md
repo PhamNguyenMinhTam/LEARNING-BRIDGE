@@ -112,11 +112,15 @@ GET /api/public/bridges/:guideId returns the current published guide, safe resou
 
 POST /api/public/bridges/:guideId/feedback accepts anonymous reports. The admin-only /api/feedback namespace supports private list, detail and resolution. See the [feedback contract](feedback.md).
 
+## Implemented pilot measurement
+
+POST /api/public/pilot-events records opt-in reports. Admins use GET /api/pilot/summary and GET /api/pilot/export.csv for UTC aggregates. See the [pilot measurement contract](pilot-measurement.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
 | Subjects and lessons | Admin organization. |
-| `/api/pilot` | Pilot evaluation information |
+
 
 The reusable [authorization policies](authorization.md) are implemented for role, guide, and resource checks. Business writes must recheck access inside their transaction. See the [permissions matrix](permissions-matrix.md) and [guide lifecycle](guide-lifecycle.md).

@@ -44,4 +44,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Learner feedback and admin handling](docs/feedback.md)
 
-The next task is **Step 8.4 — Minimal Pilot Events and Admin Pilot Summary**.
+- [Pilot event collection and admin reporting](docs/pilot-measurement.md)
+
+The next task is **Step 9 — UI/UX and Frontend Integration**.

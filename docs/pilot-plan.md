@@ -20,4 +20,4 @@ Recruitment and thresholds are planning assumptions, not validated facts. Confir
 
 ## Data handling
 
-No real tracking is implemented in this step. Phase 1 uses no third-party analytics and collects no names, emails, IP addresses, or device fingerprints as product analytics. Hosting and server logs may independently contain IP addresses. If cross-session evaluation is needed, use voluntary participant codes. Keep learner feedback private to admins. See the [feedback and pilot rules](business-rules.md#feedback-and-pilot-data).
+The [pilot measurement API](pilot-measurement.md) is opt-in and has no frontend instrumentation. The operator must decide on retention and export handling before enabling it for a real pilot. Phase 1 uses no third-party analytics and collects no names, emails, IP addresses, or device fingerprints as product analytics. Hosting and server logs may independently contain IP addresses. If cross-session evaluation is needed, use voluntary participant codes. Keep learner feedback private to admins. See the [feedback and pilot rules](business-rules.md#feedback-and-pilot-data).

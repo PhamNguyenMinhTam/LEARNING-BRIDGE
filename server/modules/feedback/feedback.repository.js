@@ -1,7 +1,6 @@
 import { readSnapshot } from '../../config/database-snapshot.js';
 import { writeTransaction } from '../../config/database-transaction.js';
-import { bridgeAccessDenial } from '../bridges/bridge-policy.js';
-import { lockGuide } from '../bridges/bridges.repository.js';
+import { lockPublishedTarget } from '../bridges/lock-published-target.js';
 
 const fromFeedback = `FROM feedback AS f
   JOIN guides AS g ON g.id = f.guide_id
@@ -23,16 +22,8 @@ export function createFeedbackRepository(pool) {
   return {
     submit(guideId, { category, message, resourceId }) {
       return writeTransaction(pool, async db => {
-        const guide = await lockGuide(db, guideId);
-        const denial = bridgeAccessDenial('readPublic', null, guide);
+        const denial = await lockPublishedTarget(db, guideId, resourceId);
         if (denial) return { denial };
-        if (resourceId !== null) {
-          const [[resource]] = await db.execute(
-            'SELECT id FROM resources WHERE guide_id = CAST(? AS UNSIGNED) AND id = CAST(? AS UNSIGNED) FOR SHARE',
-            [guideId, resourceId]
-          );
-          if (!resource) return { denial: 404 };
-        }
         await db.execute(
           `INSERT INTO feedback (guide_id, resource_id, category, message, status, created_at)
            VALUES (CAST(? AS UNSIGNED), CAST(? AS UNSIGNED), ?, ?, 'open', UTC_TIMESTAMP(6))`,

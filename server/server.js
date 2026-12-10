@@ -9,6 +9,7 @@ import { createInstructorsRepository } from './modules/instructors/instructors.r
 import { createReviewsRepository } from './modules/reviews/reviews.repository.js';
 import { createDiscoveryRepository } from './modules/discovery/discovery.repository.js';
 import { createFeedbackRepository } from './modules/feedback/feedback.repository.js';
+import { createPilotRepository } from './modules/pilot/pilot.repository.js';
 import { createBridgesRepository } from './modules/bridges/bridges.repository.js';
 import { createCoverageRepository } from './modules/bridges/coverage.repository.js';
 import { createStudyPlansRepository } from './modules/bridges/study-plans.repository.js';
@@ -129,6 +130,8 @@ try {
       discoveryRepository: createDiscoveryRepository(pool),
       feedbackRepository: createFeedbackRepository(pool),
       feedbackConfig: config.feedback,
+      pilotRepository: createPilotRepository(pool),
+      pilotConfig: config.pilot,
       authoring: {
         bridgesRepository: createBridgesRepository(pool),
         coverageRepository: createCoverageRepository(pool),
