@@ -7,10 +7,12 @@ import { createBridgesRouter } from '../modules/bridges/bridges.routes.js';
 import { createSubjectsRouter } from '../modules/subjects/subjects.routes.js';
 import { createPdfFileRouter } from '../modules/resources/pdf-file.routes.js';
 import { createReviewsRouter } from '../modules/reviews/reviews.routes.js';
+import { createDiscoveryRouter } from '../modules/discovery/discovery.routes.js';
 
-export function createApiRouter({ checkDatabase, auth, instructorsRepository, reviewsRepository, authoring }) {
+export function createApiRouter({ checkDatabase, auth, instructorsRepository, reviewsRepository, discoveryRepository, authoring }) {
   const router = Router();
   router.use(createHealthRouter({ checkDatabase }));
+  if (discoveryRepository) router.use('/public', createDiscoveryRouter(discoveryRepository));
   if (auth) {
     const session = createSessionAccess(auth.store, auth.config);
     router.use('/auth', createAuthRouter({ repository: auth.repository, config: auth.config, session }));

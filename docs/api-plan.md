@@ -100,12 +100,16 @@ Under /api/bridges/:guideId, POST /submit sends an eligible guide to review, POS
 
 The admin-only /api/reviews namespace provides the review queue, guide detail, lifecycle history, approval, change requests, hiding, and returning hidden guides to draft. See the [admin review contract](admin-review.md).
 
+## Implemented public discovery
+
+The anonymous /api/public namespace provides published-only subject and lesson discovery and guide search. See the [public discovery contract](public-discovery.md).
+
 ## Planned business capabilities
 
 | Namespace | Responsibility |
 | --- | --- |
-| Subjects and lessons | Admin organization and public selection. |
-| `/api/bridges` | Public guide discovery and self-check questions. |
+| Subjects and lessons | Admin organization. |
+| Public learning | Published guide detail, learning resource access, and self-checks. |
 | `/api/feedback` | Learner feedback and administrative follow-up |
 | `/api/pilot` | Pilot evaluation information |
 

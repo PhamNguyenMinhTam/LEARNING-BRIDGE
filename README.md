@@ -38,4 +38,6 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Admin review, publication, and moderation](docs/admin-review.md)
 
-The next task is **Step 8.1 — Public Subject/Lesson Discovery and Published Guide Search**.
+- [Public subject and lesson discovery and published-guide search](docs/public-discovery.md)
+
+The next task is **Step 8.2 — Public Guide Detail and Learning Resource Access**.
