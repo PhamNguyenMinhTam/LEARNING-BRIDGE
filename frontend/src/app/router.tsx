@@ -4,9 +4,16 @@ import { ChildLayout } from "../components/layout/ChildLayout";
 import { ParentLayout } from "../components/layout/ParentLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { SpecialistLayout } from "../components/layout/SpecialistLayout";
+import {
+  ChildModeGuard,
+  GuestOnlyRoute,
+  RequireAuth,
+  RequireRole,
+} from "../modules/auth/guards";
+import { AuthPage } from "../pages/AuthPage";
+import { AuthenticatedWorkspace } from "../pages/AuthenticatedWorkspace";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { PlaceholderPage } from "../pages/PlaceholderPage";
 
 export const routes: RouteObject[] = [
   {
@@ -15,50 +22,73 @@ export const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       {
         path: "login",
-        element: <PlaceholderPage title="Public Workspace · Log in" />,
+        element: (
+          <GuestOnlyRoute>
+            <AuthPage />
+          </GuestOnlyRoute>
+        ),
       },
       {
         path: "register",
-        element: <PlaceholderPage title="Public Workspace · Register" />,
+        element: (
+          <GuestOnlyRoute>
+            <AuthPage key="register" register />
+          </GuestOnlyRoute>
+        ),
       },
       { path: "*", element: <NotFoundPage /> },
     ],
   },
   {
-    path: "specialist",
-    element: <SpecialistLayout />,
+    element: <RequireAuth />,
     children: [
       {
-        index: true,
-        element: <PlaceholderPage title="Specialist Workspace" />,
+        path: "specialist",
+        element: (
+          <RequireRole role="SPECIALIST">
+            <SpecialistLayout />
+          </RequireRole>
+        ),
+        children: [
+          {
+            index: true,
+            element: <AuthenticatedWorkspace title="Specialist Workspace" />,
+          },
+        ],
       },
-    ],
-  },
-  {
-    path: "parent",
-    element: <ParentLayout />,
-    children: [
-      { index: true, element: <PlaceholderPage title="Parent Workspace" /> },
+      {
+        path: "parent",
+        element: (
+          <RequireRole role="PARENT">
+            <ParentLayout />
+          </RequireRole>
+        ),
+        children: [
+          {
+            index: true,
+            element: <AuthenticatedWorkspace title="Parent Workspace" />,
+          },
+        ],
+      },
+      {
+        path: "admin",
+        element: (
+          <RequireRole role="ADMIN">
+            <AdminLayout />
+          </RequireRole>
+        ),
+        children: [
+          {
+            index: true,
+            element: <AuthenticatedWorkspace title="System Administration" />,
+          },
+        ],
+      },
     ],
   },
   {
     path: "child",
     element: <ChildLayout />,
-    children: [
-      {
-        index: true,
-        element: <PlaceholderPage title="Child Learning Space" />,
-      },
-    ],
-  },
-  {
-    path: "admin",
-    element: <AdminLayout />,
-    children: [
-      {
-        index: true,
-        element: <PlaceholderPage title="System Administration" />,
-      },
-    ],
+    children: [{ index: true, element: <ChildModeGuard /> }],
   },
 ];

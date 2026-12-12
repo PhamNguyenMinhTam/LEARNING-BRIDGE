@@ -1,15 +1,23 @@
 import { useEffect, useState } from "react";
-import { checkHealth } from "../../services/health";
+import { checkHealth, checkReadiness } from "../../services/health";
 
 const backendMessages = {
-  checking: "Backend connection checking.",
-  connected: "Backend connected.",
-  unavailable: "Backend unavailable.",
+  checking: "Checking API process.",
+  connected: "API process reachable.",
+  unavailable: "API process unreachable.",
+};
+
+const databaseMessages = {
+  checking: "Checking database connectivity.",
+  connected: "Database connected.",
+  unavailable: "Database readiness unavailable.",
 };
 
 export function DevelopmentStatus() {
   const [status, setStatus] =
     useState<keyof typeof backendMessages>("checking");
+  const [databaseStatus, setDatabaseStatus] =
+    useState<keyof typeof databaseMessages>("checking");
 
   useEffect(() => {
     const controller = new AbortController();
@@ -21,6 +29,14 @@ export function DevelopmentStatus() {
         if (!controller.signal.aborted) setStatus("unavailable");
       },
     );
+    void checkReadiness(controller.signal).then(
+      () => {
+        if (!controller.signal.aborted) setDatabaseStatus("connected");
+      },
+      () => {
+        if (!controller.signal.aborted) setDatabaseStatus("unavailable");
+      },
+    );
     return () => controller.abort();
   }, []);
 
@@ -29,6 +45,7 @@ export function DevelopmentStatus() {
       <h2 id="development-status">Development status</h2>
       <p>Frontend running.</p>
       <p role="status">{backendMessages[status]}</p>
+      <p role="status">{databaseMessages[databaseStatus]}</p>
     </section>
   );
 }

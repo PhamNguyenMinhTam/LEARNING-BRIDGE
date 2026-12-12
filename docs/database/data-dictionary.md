@@ -36,9 +36,11 @@ Revocable application sessions. Rules BR-IDENTITY-001, BR-IDENTITY-002, BR-ACCES
 | `revoked_at`   | `DATETIME(6)`       | Yes      | NULL                 | —             | Timestamp of explicit invalidation         |
 | `created_at`   | `DATETIME(6)`       | No       | CURRENT_TIMESTAMP(6) | —             | Creation time                              |
 
+| `last_active_at` | `DATETIME(6)` | No | CURRENT_TIMESTAMP(6) | Index | Last successful session validation (migration 010) |
+
 **Validation.** Unique token digest. Expiration must follow creation. Revocation must be at or after creation.
 
-**Indexes.** token_digest; (user_id, revoked_at); (expires_at). Leading FK indexes are also required as specified in the [indexing strategy](indexing-strategy.md).
+**Indexes.** token_digest; (user_id, revoked_at); (expires_at); (last_active_at). Leading FK indexes are also required as specified in the [indexing strategy](indexing-strategy.md).
 
 ## `child_profiles`
 

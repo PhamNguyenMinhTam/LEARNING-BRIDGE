@@ -1,0 +1,23 @@
+CREATE TABLE privacy_erasure_jobs (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  child_id BIGINT UNSIGNED NULL DEFAULT NULL,
+  status ENUM('REQUESTED', 'APPROVED', 'PURGING', 'COMPLETED', 'REJECTED') NOT NULL,
+  requested_by BIGINT UNSIGNED NOT NULL,
+  reviewed_by BIGINT UNSIGNED NULL DEFAULT NULL,
+  pending_object_keys JSON NOT NULL,
+  created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  completed_at DATETIME(6) NULL DEFAULT NULL,
+  PRIMARY KEY (id),
+  KEY ix_child_id_status (child_id, status),
+  KEY ix_status_updated_at_id (status, updated_at, id),
+  KEY ix_requested_by (requested_by),
+  KEY ix_reviewed_by (reviewed_by),
+  CONSTRAINT fk_privacy_erasure_jobs_child_id FOREIGN KEY (child_id) REFERENCES child_profiles (id),
+  CONSTRAINT fk_privacy_erasure_jobs_requested_by FOREIGN KEY (requested_by) REFERENCES users (id),
+  CONSTRAINT fk_privacy_erasure_jobs_reviewed_by FOREIGN KEY (reviewed_by) REFERENCES users (id),
+  CONSTRAINT ck_privacy_erasure_jobs_1 CHECK ((status NOT IN ('REQUESTED','APPROVED') OR child_id IS NOT NULL) AND (status <> 'COMPLETED' OR child_id IS NULL)),
+  CONSTRAINT ck_privacy_erasure_jobs_2 CHECK (JSON_TYPE(pending_object_keys) = 'ARRAY' AND (status = 'PURGING' OR JSON_LENGTH(pending_object_keys) = 0)),
+  CONSTRAINT ck_privacy_erasure_jobs_3 CHECK ((status IN ('COMPLETED','REJECTED')) = (completed_at IS NOT NULL)),
+  CONSTRAINT ck_privacy_erasure_jobs_4 CHECK (status = 'REQUESTED' OR (reviewed_by IS NOT NULL AND reviewed_by <> requested_by))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_vi_0900_ai_ci;

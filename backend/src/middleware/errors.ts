@@ -1,5 +1,14 @@
+import { AuthError } from "../modules/auth/auth-error.js";
 import type { ApiError, ApiErrorCode } from "@mindora/shared";
 import type { ErrorRequestHandler, RequestHandler, Response } from "express";
+
+const unavailableCodes = new Set([
+  "ECONNREFUSED",
+  "ETIMEDOUT",
+  "ECONNRESET",
+  "PROTOCOL_CONNECTION_LOST",
+  "ER_CON_COUNT_ERROR",
+]);
 
 function sendError(
   response: Response<ApiError>,
@@ -27,6 +36,23 @@ export const handleError: ErrorRequestHandler = (
     return;
   }
 
+  if (error instanceof AuthError) {
+    sendError(response, error.status, error.code, error.message);
+    return;
+  }
+  const code =
+    typeof error === "object" && error !== null && "code" in error
+      ? error.code
+      : undefined;
+  if (typeof code === "string" && unavailableCodes.has(code)) {
+    sendError(
+      response,
+      503,
+      "DATABASE_UNAVAILABLE",
+      "The database is temporarily unavailable.",
+    );
+    return;
+  }
   const type =
     typeof error === "object" && error !== null && "type" in error
       ? error.type

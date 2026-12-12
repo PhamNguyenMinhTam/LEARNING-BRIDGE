@@ -1,0 +1,21 @@
+CREATE TABLE assignments (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  child_id BIGINT UNSIGNED NOT NULL,
+  lesson_version_id BIGINT UNSIGNED NOT NULL,
+  assigned_by BIGINT UNSIGNED NOT NULL,
+  status ENUM('OPEN', 'CANCELLED', 'ARCHIVED') NOT NULL DEFAULT 'OPEN',
+  open_slot TINYINT UNSIGNED GENERATED ALWAYS AS (CASE WHEN status = 'OPEN' THEN 1 END) STORED,
+  assigned_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+  available_from DATETIME(6) NULL DEFAULT NULL,
+  due_at DATETIME(6) NULL DEFAULT NULL,
+  updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6) ON UPDATE CURRENT_TIMESTAMP(6),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_id_child_id (id, child_id),
+  UNIQUE KEY uq_child_id_lesson_version_id_open_slot (child_id, lesson_version_id, open_slot),
+  KEY ix_child_id_status_assigned_at_id (child_id, status, assigned_at, id),
+  KEY ix_lesson_version_id_child_id (lesson_version_id, child_id),
+  KEY ix_assigned_by (assigned_by),
+  CONSTRAINT fk_assignments_lesson_version_id FOREIGN KEY (lesson_version_id, child_id) REFERENCES lesson_versions (id, child_id),
+  CONSTRAINT fk_assignments_assigned_by FOREIGN KEY (assigned_by) REFERENCES users (id),
+  CONSTRAINT ck_assignments_1 CHECK ((available_from IS NULL OR available_from >= assigned_at) AND (due_at IS NULL OR due_at >= COALESCE(available_from, assigned_at)))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_vi_0900_ai_ci;

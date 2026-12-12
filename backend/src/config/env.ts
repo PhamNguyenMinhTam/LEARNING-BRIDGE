@@ -1,3 +1,4 @@
+import { readAuthConfig } from "../modules/auth/auth-config.js";
 import { Ajv } from "ajv";
 
 const validateEnvironment = new Ajv().compile<{
@@ -32,12 +33,21 @@ export function readEnv(source: NodeJS.ProcessEnv = process.env) {
   if (
     !url ||
     !["http:", "https:"].includes(url.protocol) ||
+    (production && url.protocol !== "https:") ||
     ![url.origin, url.origin + "/"].includes(frontendUrl)
   ) {
     throw new Error("FRONTEND_URL must specify one HTTP or HTTPS origin.");
   }
 
-  return { mode: environment.NODE_ENV, port, frontendOrigin: url.origin };
+  return {
+    mode: environment.NODE_ENV,
+    port,
+    frontendOrigin: url.origin,
+    auth: readAuthConfig(source, {
+      production,
+      secure: url.protocol === "https:",
+    }),
+  };
 }
 
 export type Environment = ReturnType<typeof readEnv>;

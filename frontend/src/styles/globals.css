@@ -137,3 +137,64 @@
     scroll-behavior: auto !important;
   }
 }
+
+.auth-card {
+  max-width: 34rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.auth-card form,
+.auth-card form > label,
+.auth-card fieldset {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.auth-card form {
+  gap: var(--space-md);
+}
+
+.auth-card input:not([type="radio"]) {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.account-option {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: var(--space-sm);
+}
+
+.account-option input {
+  margin-top: 0.35em;
+  accent-color: var(--primary-action);
+}
+
+.auth-card legend {
+  font-weight: 700;
+  margin-bottom: var(--space-sm);
+}
+
+.auth-card a,
+.password-toggle {
+  justify-self: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  color: var(--primary-action);
+}
+
+.auth-error {
+  color: var(--error);
+}
+
+.button-link:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

@@ -1,9 +1,15 @@
+import type { AuthErrorCode } from "./auth.js";
+
+export type DatabaseId = string;
+
 export type ApiErrorCode =
+  | "DATABASE_UNAVAILABLE"
   | "NOT_FOUND"
   | "INVALID_JSON"
   | "PAYLOAD_TOO_LARGE"
   | "UNSUPPORTED_BODY"
-  | "INTERNAL_ERROR";
+  | "INTERNAL_ERROR"
+  | AuthErrorCode;
 
 export interface ApiSuccess<T> {
   success: true;
@@ -21,6 +27,13 @@ export type ApiResponse<T> = ApiSuccess<T> | ApiError;
 
 export const healthData = { service: "MINDORA API", status: "ok" } as const;
 export type HealthResponse = ApiResponse<typeof healthData>;
+
+export const readinessData = {
+  service: "MINDORA API",
+  status: "ready",
+  database: "connected",
+} as const;
+export type ReadinessResponse = ApiResponse<typeof readinessData>;
 
 export function isHealthResponse(
   value: unknown,
