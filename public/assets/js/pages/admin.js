@@ -16,7 +16,7 @@ export async function adminHome(){
     ['Giảng viên',routes.accounts,'Quản lý tài khoản giảng viên','users'],
     ['Thí điểm',routes.pilot,'Xem số lượt được báo cáo','chart']
   ];
-  main.replaceChildren(el('div',{class:'title-row'},el('div',{},p('VẬN HÀNH NỘI DUNG','eyebrow'),el('h1',{},'Tổng quan quản trị')),
+  main.replaceChildren(el('div',{class:'title-row'},el('h1',{},'Tổng quan quản trị'),
     link('Mở hàng đợi',routes.reviews,'button')),
     el('div',{class:'overview-grid'},panel('Đang chờ duyệt',reviews.guides.length?el('ul',{class:'workspace-list'},
       reviews.guides.map(g=>el('li',{},el('div',{class:'row'},link(g.title,href(paths.review,{id:g.id})),badge(statuses[g.status])),
@@ -85,7 +85,8 @@ export async function review(){
     noteField.querySelector('textarea').required=performed;
   });
   const approve=available.approve&&form([
-    Object.entries(checks).map(([key,label])=>el('label',{class:'check'},el('input',{type:'checkbox',name:key,required:true}),label)),
+    el('fieldset',{class:'review-checks'},el('legend',{},'Xác nhận hành chính'),
+      Object.entries(checks).map(([key,label])=>el('label',{class:'check'},el('input',{type:'checkbox',name:key,required:true}),label))),
     performedField,reviewerField,noteField],'Duyệt và xuất bản',input=>{
     const performed=input.performed==='true';
     return act('approve',{checks:Object.fromEntries(Object.keys(checks).map(k=>[k,input[k]==='on'])),
@@ -98,12 +99,14 @@ export async function review(){
       p('Giảng viên: '+data.author.displayName,'page-context'),p(data.guide.audience,'page-context'),p(data.guide.scopeNote,'page-context')),
       link('Đến phần quyết định','#review-decision','button secondary')),
     el('div',{class:'split review-layout'},guideContent(data),el('aside',{class:'rail',id:'review-decision',tabIndex:-1},
-      panel('Quyết định duyệt',p('Duyệt hành chính và thẩm định chuyên môn là hai việc riêng.'),
-        issueList(data.readiness.errors),issueList(data.readiness.warnings),approve,
+      panel('Quyết định duyệt',p('Duyệt hành chính không xác nhận chuyên môn.','muted'),
+        data.readiness.errors.length?el('div',{class:'callout error'},el('h3',{},'Cần xử lý trước khi duyệt'),issueList(data.readiness.errors)):null,
+        data.readiness.warnings.length?el('details',{class:'review-warnings'},el('summary',{},'Lưu ý khi duyệt'),issueList(data.readiness.warnings)):null,
+        approve,
         available.requestChanges&&el('details',{},el('summary',{},'Yêu cầu chỉnh sửa'),reason('request-changes','Gửi yêu cầu chỉnh sửa')),
         available.hide&&el('details',{},el('summary',{},'Ẩn hướng dẫn'),reason('hide','Ẩn khỏi công khai')),
         available.returnToDraft&&el('details',{},el('summary',{},'Đưa về bản nháp'),reason('return-to-draft','Đưa về bản nháp'))),
-      panel('Lịch sử duyệt',historyList(history.events),pager(history.pagination)))));
+      el('details',{class:'panel review-history'},el('summary',{},'Lịch sử duyệt'),historyList(history.events),pager(history.pagination)))));
 }
 export async function feedback(){
   const item=query.get('id');

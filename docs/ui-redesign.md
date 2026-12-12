@@ -33,3 +33,12 @@ Compare the learner home at 1440 px and the instructor editor and admin review a
 ## Interface guideline review
 
 Reviewed the [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md) against the edited UI. The shared patterns use native links and controls, visible focus, labeled inputs, inline or live status, and confirmation for destructive actions. The review added keyboard scroll clearance, compound touch feedback, contained dialog scrolling, native select colors, tabular numeric formatting, and bounded Bri reactions. Browse filters and pagination retain URL state. The keyboard menu and decision jump should be tested again after any layout or breakpoint change. This is a targeted review and browser smoke check rather than a complete accessibility certification.
+
+## Visual refinement checklist
+
+Baseline: the enclosing lavender hero, oversized audio invitation and repeated colored grids compete with the learner search. Course resources repeat across guide sections. Workspace panels and floating save controls carry similar visual weight, which weakens the progression from reading to editing or decision. Current decoration is largely a set of simple corner marks, while type and motion differ little between a secondary label and a display headline.
+
+- Establish ink and violet tokens, quieter workspace surfaces, a fixed learner backdrop, and one contrast-checked action color.
+- Refine the learner home and guide, instructor editor, and admin review first. Keep the primary action and source information in their workflow order.
+- Inspect at desktop, laptop and phone widths. Simplify remaining lists and dashboard copy using the same component system.
+- Check reduced motion, safe Bri redirection, keyboard focus, dialogs, and the three role workflows on the existing local demo.

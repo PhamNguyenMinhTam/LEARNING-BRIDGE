@@ -47,6 +47,8 @@ export function startLearnerExperience(parent) {
       else {input.value=prefs[key];label.textContent=prefs[key]+'%';}
     }
     controls.get('reduced').input.disabled=system.matches;
+    quickMute.hidden=!(prefs.music||prefs.effects);
+    quickMute.textContent=prefs.muted?'Bỏ tắt tiếng':'Tắt tiếng';
   }
   async function activate(){
     audioNote.textContent=await audio.activate()?'':'Trình duyệt chưa phát âm thanh. Bạn có thể thử lại.';
@@ -85,8 +87,9 @@ export function startLearnerExperience(parent) {
     bri.rest(sleeping);
   });
   restButton.setAttribute('aria-pressed','false');
+  const quickMute=button('Tắt tiếng',()=>{prefs.muted=!prefs.muted;save();});
   const tray=el('section',{class:'learner-experience-bar','aria-label':'Trải nghiệm cùng Bri'},
-    el('div',{class:'learner-companion-controls'},dock,restButton,settings),invitation);
+    el('div',{class:'learner-companion-controls'},dock,restButton,settings,quickMute),invitation);
   document.querySelector('#header').after(tray);
 
   const bri=createBri({fallback:dock,parent,reduced,signal,onGreeting:node=>{

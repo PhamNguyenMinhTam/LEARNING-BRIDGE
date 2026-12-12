@@ -15,7 +15,7 @@ function guideRows(rows){
 }
 export async function instructorHome(){
   const [recent,revision]=await Promise.all([api('/bridges?pageSize=6'),api('/bridges?status=changes_requested&pageSize=6')]);
-  main.replaceChildren(el('div',{class:'title-row'},el('div',{},p('KHÔNG GIAN SOẠN THẢO','eyebrow'),el('h1',{},'Tổng quan giảng viên')),
+  main.replaceChildren(el('div',{class:'title-row'},el('h1',{},'Tổng quan giảng viên'),
     link('Tạo cầu nối',paths.editor,'button')),
     el('div',{class:'overview-grid'},panel('Cập nhật gần đây',guideRows(recent.guides),link('Xem tất cả cầu nối',ownPath)),
       panel('Cần chỉnh sửa',guideRows(revision.guides))));
@@ -26,7 +26,7 @@ export async function own(){
   main.replaceChildren(el('div',{class:'title-row'},el('h1',{},'Cầu nối của tôi'),link('Tạo cầu nối',paths.editor,'button')),
     el('nav',{class:'row section-tabs','aria-label':'Trạng thái'},[['','Tất cả'],...options(statuses)].map(([key,label])=>
       el('a',{href:href(ownPath,key?{status:key}:{}),class:'button','aria-current':key===status?'page':undefined},label))),
-    panel('Danh sách cầu nối',guideRows(data.guides)),pager(data.pagination));
+    el('section',{class:'panel','aria-label':'Danh sách cầu nối'},guideRows(data.guides)),pager(data.pagination));
 }
 const textField=(label,key,value,required=false)=>field(label,key,value,{type:'textarea',maxLength:8000,required});
 const clean=input=>Object.fromEntries(Object.entries(input).map(([key,value])=>[key,typeof value==='string'?value.trim()||null:value]));
@@ -47,7 +47,7 @@ export async function editor(){
   const load=()=>api(base+'/preview');
   let data=await load();
   if(!editable(data.guide.status)){go(paths.preview,{id});return;}
-  const target=el('div',{id:'editor-content'});
+  const target=el('div',{id:'editor-content','data-section':pageSection});
   const notice=el('div',{'aria-live':'polite'});
   const actionHint=el('p',{class:'muted editor-save-status','aria-live':'polite'},'Chọn mục cần lưu.');
   let selectedForm;
@@ -132,15 +132,17 @@ export async function editor(){
       const groups=await Promise.all(subjects.map(async s=>({title:s.title,...await api('/subjects/'+s.id+'/lessons')})));
       const lessonChoices=[['','Chưa chọn'],...groups.flatMap(group=>group.lessons.map(l=>[l.id,group.title+' · '+l.title]))];
       content=panel('Thông tin cơ bản',editForm([
-        field('Tiêu đề','title',guide.title,{required:true,maxLength:240}),
-        field('Bài học','lessonId',data.lesson?.id,{choices:lessonChoices}),
-        textField('Dành cho','audience',guide.audience),textField('Kiến thức cần có','priorKnowledge',guide.priorKnowledge),
-        textField('Phạm vi và giới hạn','scopeNote',guide.scopeNote),
-        field('Tài liệu chính','primaryTitle',primaryMaterial.title,{maxLength:240}),
-        field('Tác giả tài liệu','primaryCreator',primaryMaterial.creator,{maxLength:240}),
-        field('Ấn bản','primaryEdition',primaryMaterial.edition,{maxLength:120}),
-        field('Chương hoặc mục','primarySection',primaryMaterial.section,{maxLength:240}),
-        field('Liên kết tài liệu chính','primaryUrl',primaryMaterial.url,{type:'url',maxLength:2048})],
+        el('fieldset',{class:'editor-field-group'},el('legend',{},'Bài học và đối tượng'),
+          el('div',{class:'field-pair'},field('Tiêu đề','title',guide.title,{required:true,maxLength:240}),
+            field('Bài học','lessonId',data.lesson?.id,{choices:lessonChoices})),
+          textField('Dành cho','audience',guide.audience),textField('Kiến thức cần có','priorKnowledge',guide.priorKnowledge),
+          textField('Phạm vi và giới hạn','scopeNote',guide.scopeNote)),
+        el('fieldset',{class:'editor-field-group'},el('legend',{},'Tài liệu tham chiếu'),
+          field('Tài liệu chính','primaryTitle',primaryMaterial.title,{maxLength:240}),
+          el('div',{class:'field-pair'},field('Tác giả tài liệu','primaryCreator',primaryMaterial.creator,{maxLength:240}),
+            field('Ấn bản','primaryEdition',primaryMaterial.edition,{maxLength:120})),
+          field('Chương hoặc mục','primarySection',primaryMaterial.section,{maxLength:240}),
+          field('Liên kết tài liệu chính','primaryUrl',primaryMaterial.url,{type:'url',maxLength:2048}))],
         'Lưu bản nháp',base,'PATCH'));
     }
     if(pageSection==='requirements'){
