@@ -16,3 +16,5 @@ Run setup once. It refuses production, an existing demo directory, or a database
 - Admin signs in and opens /admin/dashboard.html. The review queue includes a pending guide. Request changes or approve a complete guide after checking the required attestations. Verify public visibility, resolve a learner report, and inspect pilot aggregates without enabling collection.
 
 Use separate browser profiles or private windows when using concurrent roles. The login name field follows the backend contract. Demo setup does not deploy the application.
+
+The learner [experience controls](learner-experience.md) let testers compare Bri's motion, independent music and effects, mute, and reduced motion without affecting the other roles.

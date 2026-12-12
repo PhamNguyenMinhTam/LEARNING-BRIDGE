@@ -3,6 +3,7 @@ import {main,nav,el,field,form,paths,p,panel,button,link,state,errorText} from '
 import * as learner from '../pages/learner.js';
 import * as instructor from '../pages/instructor.js';
 import * as admin from '../pages/admin.js';
+import { announceLearnerReaction, startLearnerExperience } from '../pages/learner-experience.js';
 
 async function login(){
   const password=field('Mật khẩu','password','',{type:'password',required:true});
@@ -33,8 +34,15 @@ async function start(){
   }
   nav(role);
   const render=key==='login'?login:role==='admin'?admin[key]:role==='instructor'?instructor[key]:learner[key];
+  const experience=!role && key!=='login' && render ? startLearnerExperience(main) : null;
+  if(experience) announceLearnerReaction('loading',main);
   if(render)await render();
+  experience?.mounted(key);
   if(role)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});
 }
-start().catch(error=>main.replaceChildren(el('h1',{},'Không thể tải trang'),state(errorText(error),'error'),
-  button('Thử lại',()=>location.reload()),' ',link('Về trang chủ','/')));
+start().catch(error=>{
+  if(main.querySelector('section'))main.prepend(state(errorText(error),'error'),button('Thử lại',()=>location.reload()));
+  else main.replaceChildren(el('h1',{},'Không thể tải trang'),state(errorText(error),'error'),
+    button('Thử lại',()=>location.reload()),' ',link('Về trang chủ','/'));
+  announceLearnerReaction('error',main);
+});
