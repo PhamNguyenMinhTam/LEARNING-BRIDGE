@@ -1,9 +1,15 @@
 import {api,reportEvent} from '../shared/api.js';
-import {main,query,id,paths,href,go,el,p,link,panel,badge,field,form,empty,pager,bri,levels,categories,choices,options} from '../shared/ui.js';
+import {main,query,id,paths,href,go,el,p,link,panel,badge,field,form,pager,levels,categories,choices,options} from '../shared/ui.js';
 import { announceLearnerReaction } from './learner-experience.js';
 const subjectPath='/learner/subjects.html', lessonPath='/learner/lessons.html';
 const pub='/public';
-const searchForm=()=>form([field('Bạn muốn học gì?','q',query.get('q'),{type:'search',maxLength:120,placeholder:'Ví dụ: Con trỏ…'})],
+const empty=message=>el('div',{class:'panel empty'},el('p',{role:'status'},message));
+function searchField(label,value){
+  const control=field(label,'q',value,{type:'search',maxLength:120,placeholder:'Ví dụ: Con trỏ…'});
+  control.querySelector('input').dataset.briTarget='search';
+  return control;
+}
+const searchForm=()=>form([searchField('Bạn muốn học gì?',query.get('q'))],
   'Tìm cầu nối',({q})=>go(paths.search,q.trim()?{q:q.trim()}:{}),{className:'toolbar'});
 function graphic(i){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -24,12 +30,12 @@ function graphic(i){
   draw('path',{d:'M94 8v13m-6-6h12m6 17v9m-4-5h8',stroke:'#ec6a63','stroke-width':3,'stroke-linecap':'round'});
   return svg;
 }
-function tile(content,url,style) {
+function tile(content,url,style,kind='guide') {
   const card=link(content,url,style);
-  card.setAttribute('data-bri-card','');
+  card.dataset.briTarget=kind;
   return card;
 }
-function subjectTiles(items){return el('div',{class:'grid learner-cards'},items.map((s,i)=>tile([graphic(i),el('h3',{},s.title),p(s.publishedGuideCount+' cầu nối')],href(lessonPath,{id:s.id}),'card tile tint'+i%4)));}
+function subjectTiles(items){return el('div',{class:'grid learner-cards'},items.map((s,i)=>tile([graphic(i),el('h3',{},s.title),p(s.publishedGuideCount+' cầu nối')],href(lessonPath,{id:s.id}),'card tile tint'+i%4,/lập trình|programming/i.test(s.title)?'programming':'subject')));}
 export async function home(){
   main.replaceChildren(el('section',{class:'hero'},el('div',{},p('HỌC THEO CÁCH CỦA BẠN','eyebrow'),
     el('h1',{},'Một nguồn học khác. Một cách để tiếp tục.'),p('Tìm tài liệu thay thế, xem phần nào phù hợp và đọc đúng chỗ cần học.'),searchForm()),
@@ -52,7 +58,7 @@ export async function lessons(){
   main.replaceChildren(el('nav',{class:'breadcrumbs','aria-label':'Đường dẫn'},link('Môn học',subjectPath),' / ',subject?.title??'Bài học'),
     el('h1',{},subject?.title??'Bài học'),
     el('div',{class:'grid learner-cards learner-route-list'},data.lessons.map((row,i)=>tile([graphic(i),el('h3',{},row.title),p(row.publishedGuideCount+' cầu nối')],
-      href(paths.search,{subjectId:id,lessonId:row.id}),'card tile tint'+i%4))),pager(data.pagination));
+      href(paths.search,{subjectId:id,lessonId:row.id}),'card tile tint'+i%4,'lesson'))),pager(data.pagination));
 }
 export async function catalogItems(path,key){
   const rows=[];
@@ -73,7 +79,7 @@ export async function search(){
   const lessonField=field('Bài học','lessonId',filters.lessonId,{choices:choices(lessons,'Tất cả bài')});
   subjectField.querySelector('select').addEventListener('change',event=>go(paths.search,Object.fromEntries(
     Object.entries({q:event.target.form.elements.q.value,subjectId:event.target.value}).filter(([,v])=>v))));
-  main.replaceChildren(el('h1',{},'Tìm cầu nối'),form([field('Từ khóa','q',filters.q,{maxLength:120}),subjectField,lessonField],'Tìm',
+  main.replaceChildren(el('h1',{},'Tìm cầu nối'),form([searchField('Từ khóa',filters.q),subjectField,lessonField],'Tìm',
     input=>go(paths.search,Object.fromEntries(Object.entries(input).filter(([,value])=>value.trim()))),{className:'toolbar'}),
     p(data.pagination.total+' kết quả','muted'),data.guides.length?el('div',{class:'grid learner-results'},data.guides.map((g,index)=>el('article',{class:'card result-card',style:'--entry:'+Math.min(index,5)*28+'ms'},
       badge(g.lesson?.title??'Hướng dẫn'),el('h2',{},tile(g.title,href(paths.detail,{id:g.id}))),
@@ -89,12 +95,13 @@ function trustedUrl(raw){
 function resourceCard(resource,mapping,track) {
   const pdf=/^\/api\/resources\/[1-9]\d*\/file$/.test(resource.fileUrl??'');
   const url=pdf?resource.fileUrl:resource.externalUrl&&trustedUrl(resource.externalUrl);
-  return el('article',{class:'card',...(track?{'data-resource-card':resource.id}:{})},el('h3',{},resource.title),
+  const reaction=mapping?.coverageLevel==='partial'?'partial':'resource';
+  return el('article',{class:'card',...(track?{'data-resource-card':resource.id,'data-bri-target':reaction}:{})},el('h3',{},resource.title),
     mapping!==undefined&&badge(mapping?levels[mapping.coverageLevel]:'Chưa đối chiếu',mapping?.coverageLevel==='not_covered'?'danger':mapping?.coverageLevel==='covered'?'good':'warn'),
     track&&mapping===undefined&&el('span',{class:'pill good','data-related-label':'',hidden:true},'Liên quan đến yêu cầu đang chọn'),
     p(mapping?.readingLocation&&'Vị trí đọc: '+mapping.readingLocation),p(mapping?.explanation),p(resource.description),
     p(resource.attribution&&'Nguồn: '+resource.attribution),p(resource.rightsDeclaration&&'Quyền sử dụng khai báo: '+resource.rightsDeclaration,'muted'),
-    url&&el('a',{href:url,class:'button secondary',target:'_blank',rel:'noopener noreferrer',...(track?{'data-bri-resource':''}:{}),onclick:()=>track?.(resource.id)},pdf?'Mở PDF':'Mở trang nguồn ↗'));
+    url&&el('a',{href:url,class:'button secondary',target:'_blank',rel:'noopener noreferrer',...(track?{'data-bri-target':reaction}:{}),onclick:()=>track?.(resource.id)},pdf?'Mở PDF':'Mở trang nguồn ↗'));
 }
 export function guideContent(data,{learner=false,track}={}){
   const {guide,primaryMaterial,requirements,resources,mappings,steps,questions}=data;
@@ -104,7 +111,7 @@ export function guideContent(data,{learner=false,track}={}){
     panel('Tài liệu chính',p([primaryMaterial.title,primaryMaterial.creator,primaryMaterial.edition,primaryMaterial.section].filter(Boolean).join(' · ')),
       reference&&el('a',{href:reference,target:'_blank',rel:'noopener noreferrer'},'Xem tài liệu chính ↗'),p(guide.priorKnowledge&&'Kiến thức cần có: '+guide.priorKnowledge)),
     el('section',{class:'panel requirement-panel',id:'requirements'},el('h2',{},'Yêu cầu và đối chiếu'),
-      requirements.map((r,i)=>el('details',{open:i===0,...(learner?{'data-requirement':r.id,name:'learner-requirements'}:{})},el('summary',{},r.description),
+      requirements.map((r,i)=>el('details',{open:i===0,...(learner?{'data-requirement':r.id}:{})},el('summary',learner?{'data-bri-target':'requirement'}:{},r.description),
         p(r.overallAssessment),r.gapStatus==='unresolved'&&badge('Còn khoảng trống','warn'),p(r.unresolvedGap),
         r.supplementResourceId&&p('Tài nguyên bổ sung: '+(resourceMap.get(r.supplementResourceId)?.title??'')),
         el('div',{class:'grid'},resources.map(resource=>resourceCard(resource,mappings.find(m=>m.requirementId===r.id&&m.resourceId===resource.id)??null,track)))))),
@@ -115,9 +122,9 @@ export function guideContent(data,{learner=false,track}={}){
     el('section',{class:'panel',id:'questions'},el('h2',{},'Tự kiểm tra'),questions.map(q=>{
       if(!learner)return el('details',{},el('summary',{},q.prompt),el('ul',{},q.options.map(o=>el('li',{},o.text,o.isCorrect?' ✓ Đáp án':''))),p(q.explanation));
       const answer=el('div',{'aria-live':'polite'});
-      return el('fieldset',{class:'learner-question'},el('legend',{},q.prompt),q.options.map(o=>el('label',{class:'check'},el('input',{type:'radio',name:'q'+q.id,value:o.id,onchange:event=>{
+      return el('fieldset',{class:'learner-question'},el('legend',{},q.prompt),q.options.map(o=>el('label',{class:'check','data-bri-target':'option'},el('input',{type:'radio',name:'q'+q.id,value:o.id,onchange:event=>{
         answer.replaceChildren(stateAnswer(o.isCorrect,q.explanation));
-        announceLearnerReaction(o.isCorrect?'correct':'retry',event.target);
+        announceLearnerReaction(o.isCorrect?'correct':'retry',event.target.closest('label'));
       }}),o.text)),answer);
     })));
   return body;
@@ -146,7 +153,7 @@ export async function detail(){
     announceLearnerReaction('requirement',event.target.querySelector('summary'));
   },true);
   highlight(data.requirements[0]?.id);
-  content.append(el('section',{class:'panel',id:'feedback'},el('h2',{},'Gửi phản hồi'),p('Bạn có thể báo vấn đề mà không cần cung cấp tên hoặc email.'),
+  content.append(el('section',{class:'panel',id:'feedback','data-bri-target':'feedback'},el('h2',{},'Gửi phản hồi'),p('Bạn có thể báo vấn đề mà không cần cung cấp tên hoặc email.'),
     form([field('Loại phản hồi','category','unclear_instruction',{choices:options(categories)}),
       field('Tài nguyên liên quan','resourceId','',{choices:choices(data.resources,'Toàn bộ cầu nối')}),
       field('Nội dung','message','',{type:'textarea',required:true,maxLength:1000})],'Gửi phản hồi',async(input,node)=>{

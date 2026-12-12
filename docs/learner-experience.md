@@ -1,19 +1,19 @@
 # Learner experience
 
-Try the local demo at http://127.0.0.1:3000/ and open the learner catalog, search, or a published guide. Setup and restart steps are in [the local demo guide](local-frontend-demo.md).
+Try the local demo at http://127.0.0.1:3000/. See [the local demo guide](local-frontend-demo.md) for restarting the app.
 
-## Bri and motion
+## Bri
 
-Bri uses an original procedural WebGL arch with separately posed eyes, arms, feet, and a coral bookmark scarf. A static inline SVG covers unsupported or lost WebGL contexts. The learner controller uses idle, greeting, flying, curious, pointing, thinking, celebrating, reassuring, and resting poses. It flies briefly inside the homepage illustration. At sufficiently wide viewport sizes, it can travel along the clear right gutter toward a visible result, selected requirement, or resource link. Smaller viewports use the inline dock, with gaze and pointing reactions. Hover is debounced, keyboard focus also gets a gaze reaction, and navigation never waits for Bri.
+Bri is an original interactive SVG companion built from separate eyes, eyelids, arms, feet and a coral bookmark scarf. One controller places Bri in a fixed layer above the learner content. Links, controls and text remain normal page elements. Only Bri and the speech dismiss button take pointer input.
 
-Opening a requirement highlights positively matched resources. The summary and mapping text retain the original distinctions among covered, partial, not covered, and unassessed. A local self-check plays a short celebration or a reassuring response. Feedback celebrates only after the server confirms submission. Speech contains fixed Vietnamese text and can be dismissed. Learner motion does not produce tracking events.
+- Hover or keyboard-focus a subject, lesson, result, requirement or resource. Bri looks for an adjacent space, flies there, and gestures without delaying navigation. Search focus attracts Bri once. Typing sends it back to the dock.
+- Selecting a requirement highlights the same resources the existing mapping rules identify. A partial-match cue is shown only for a resource with a partial mapping. Self-check feedback reacts to the selected option, and the feedback form celebrates only after the API confirms the submission.
+- Click or press Enter on Bri for a greeting. Use **Cho Bri nghỉ** to hide it, or dismiss individual speech bubbles with **Đóng lời nhắn của Bri**.
 
-Bri is active by default. Use **Âm thanh & chuyển động** to reduce motion. System reduced-motion takes precedence. Reduced mode uses a static position, no flight or bounce, no animated route, and no answer stars. Essential information is always available as text.
+Desktop movement changes targets without resetting to the original point. Touch reactions are compact and use taps. Reduced motion uses immediate placement with static poses. When space is tight, Bri uses an available dock and omits the bubble if there is nowhere safe for it. It can hide when both adjacent positions and the dock are occupied. Dialogs suppress the companion. Speech is fixed Vietnamese text, with a cooldown independent of movement. No conversation or voice synthesis is involved.
 
-## Audio
+## Audio and privacy
 
-First visit offers **Bật âm thanh** and **Để sau**. The app stays usable silently. Enable music and effects together from the invitation or independently from **Âm thanh & chuyển động**. Each channel has its own volume. **Tắt toàn bộ âm thanh** stops both channels. After navigation or reload, click **Cho phép phát âm thanh** if saved settings are enabled. Browsers require an explicit action on each page before the audio context is started.
+The existing independent music and effects controls are under **Âm thanh & chuyển động**. A first visit remains silent until **Bật âm thanh** is chosen or the audio controls receive explicit activation. Synthesized music and cues are original, use no external media, and pause in hidden tabs. Hover never triggers audio.
 
-Music is a short original Web Audio arpeggio. Interaction cues use short synthesized notes with gain envelopes. The SVG illustrations and audio patterns are authored in this repository. There are no third-party audio files, external requests for media, or licensed music dependencies. Hidden tabs pause playback. There is a small cooldown and a voice limit for effects.
-
-Only experience preferences are persisted locally. No learner identity, answers, or progress are stored. The instructor and admin workspaces do not mount the learner controller. The demo keeps pilot collection disabled unless explicitly configured separately.
+Only experience preferences are stored locally. Bri does not store answers, learner identity, or progress. Its reactions do not add tracking events or modify course data, and it does not run in instructor or admin workspaces.

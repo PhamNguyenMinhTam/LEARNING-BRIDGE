@@ -215,8 +215,6 @@ details[open] > summary { color: var(--blue); }
 }
 .learner-experience .learner-invitation { grid-area: 1 / 1; }
 .learner-experience .learner-companion-controls { grid-area: 1 / 2; }
-.learner-experience .bri-speech { grid-column: 1 / -1; }
-.learner-experience .bri-speech:not([hidden]) { position: static; }
 .learner-experience .learner-companion-controls { justify-content: flex-end; }
 .learner-experience .learner-settings-body { left: auto; right: 0; }
 .learner-experience .learner-settings { z-index: 4; }
@@ -231,10 +229,6 @@ details[open] > summary { color: var(--blue); }
 .learner-experience .hero p:not(.eyebrow) { color: var(--muted); }
 .learner-experience .hero .toolbar { padding: 0; margin: 24px 0 0; border: 0; background: none; }
 .learner-experience .learner-hero-art { min-height: 330px; background: #f4e1a1; border-color: #e5cf84; }
-.learner-hero-art .learner-bri { width: min(72%, 290px); }
-.learner-bri .bri-canvas { position: absolute; inset: 0; width:100%; height:100%; }
-.learner-bri.has-3d > svg { visibility: hidden; }
-.learner-bri:not(.has-3d) *, .learner-bri:not(.has-3d) svg { animation: none !important; }
 .learner-experience .hero-scene { width: min(29%, 130px); }
 .learner-experience .learner-card-copy { max-width: 53ch; }
 .learner-experience .learner-cards .tile { padding: 24px; min-height: 190px; }
@@ -261,12 +255,6 @@ details[open] > summary { color: var(--blue); }
   border-color: #c9bfef;
 }
 .learner-experience .learner-invitation button:hover { background: var(--lav); }
-.learner-experience .learner-hero-art .learner-bri[data-state="resting"] {
-  width: min(72%, 290px);
-  justify-self: center;
-  align-self: center;
-  margin: 0;
-}
 .review-heading {
   display: flex;
   align-items: flex-start;

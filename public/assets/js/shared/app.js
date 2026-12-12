@@ -36,7 +36,6 @@ async function start(){
   nav(role);
   const render=key==='login'?login:role==='admin'?admin[key]:role==='instructor'?instructor[key]:learner[key];
   const experience=!role && key!=='login' && render ? startLearnerExperience(main) : null;
-  if(experience) announceLearnerReaction('loading',main);
   if(render)await render();
   experience?.mounted(key);
   if(role)window.addEventListener('pageshow',event=>{if(event.persisted)location.reload();});

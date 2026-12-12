@@ -59,8 +59,7 @@
 .learner-settings-body input[type="checkbox"] { width: 17px; height: 17px; accent-color: #2454ff; }
 .learner-audio-note:empty { display: none; }
 
-.learner-invitation,
-.bri-speech {
+.learner-invitation {
   padding: 8px 12px;
   border-radius: 13px;
   border: 1px solid #e6d8a1;
@@ -69,58 +68,12 @@
   max-width: 100%;
 }
 .learner-invitation p { margin: 0; }
-.bri-speech { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.bri-speech button { font-size: .85rem; }
-@media (min-width: 900px) {
-  .bri-speech { position: absolute; top: 0; right: 0; max-width: 48%; }
-}
-@media (max-width: 899px) {
-  .bri-speech[data-kind="search"] { display: none; }
-}
-.learner-mini-dock { width: 48px; height: 43px; position: relative; flex: none; }
-
-.learner-bri {
-  --look: 0px;
-  position: relative;
-  width: 100%;
-  pointer-events: none;
-  z-index: 1;
-}
-.learner-bri svg { display: block; width: 100%; overflow: visible; }
-.learner-bri.edge {
-  position: fixed;
-  width: 64px;
-  right: 12px;
-  bottom: 28px;
-}
-.learner-bri .bri-pupil { transform: translateX(var(--look)); transition: transform 200ms; }
-.learner-bri .bri-trail, .learner-bri .bri-lid { opacity: 0; }
-.learner-bri .bri-bookmark { transform-origin: 131px 99px; }
-.learner-bri .bri-arm.left { transform-origin: 42px 92px; }
-.learner-bri .bri-arm.right { transform-origin: 158px 93px; }
-.learner-bri[data-state="flying"] .bri-trail { opacity: .52; }
-.learner-bri[data-state="flying"] .bri-bookmark { transform: rotate(-10deg); transition: transform 180ms; }
-.learner-bri[data-state="greeting"] .bri-arm.right { animation: bri-wave 350ms ease-in-out 2 alternate; }
-.learner-bri[data-state="pointing"] .bri-arm.left { transform: rotate(24deg); transition: transform 180ms; }
-.learner-bri[data-state="thinking"] .bri-arm.right { transform: rotate(-24deg); }
-.learner-bri[data-state="idle"] .bri-eyes { transform-origin: 100px 56px; animation: bri-blink 8s 2; }
-.learner-bri[data-state="resting"] .bri-lid { opacity: 1; }
-.learner-bri[data-state="resting"] .bri-pupil { opacity: 0; }
-.learner-bri[data-state="celebrating"] svg { animation: bri-cheer 330ms ease-out; }
-.learner-bri[data-state="reassuring"] svg { animation: bri-nod 290ms ease-out; }
-@keyframes bri-wave { to { transform: rotate(-26deg); } }
-@keyframes bri-blink { 0%,47%,51%,100% { transform: scaleY(1); } 49% { transform: scaleY(.2); } }
-@keyframes bri-cheer { 50% { transform: translateY(-10px) rotate(-4deg); } }
-@keyframes bri-nod { 50% { transform: rotate(5deg); } }
-
 .learner-experience .hero { background: #ece2ff; }
 .learner-hero-art {
   border: 1px solid #eed788;
   min-height: 260px;
   isolation: isolate;
 }
-.learner-hero-art .learner-bri { width: min(56%, 200px); }
-.learner-hero-art .learner-bri[data-state="resting"] { width: 66px; justify-self: end; align-self: end; margin: 10px; }
 .hero-scene { position: absolute; width: min(34%, 105px); z-index: 0; }
 .hero-scene.first { top: 13px; left: 9px; rotate: -9deg; }
 .hero-scene.second { right: 10px; bottom: 6px; rotate: 9deg; }
@@ -249,13 +202,11 @@
 
 @media (max-width: 760px) {
   .learner-hero-art { min-height: 185px; }
-  .learner-hero-art .learner-bri { width: min(43%, 145px); }
   .learner-settings-body { position: static; }
   .learner-invitation { width: 100%; }
   .learner-companion-controls { align-items: flex-start; }
 }
 
-.learner-reduced .learner-bri *,
 .learner-reduced .hero-route,
 .learner-reduced .learner-results .result-card,
 .learner-reduced .requirement-panel details[open] > .grid,
@@ -268,4 +219,53 @@
 .learner-reduced .learner-results .result-card {
   transform: none !important;
   transition: none !important;
+}
+
+/* Only the mascot and its close button receive pointer input. */
+.learner-mini-dock { width: 78px; height: 55px; flex: none; }
+.bri-layer { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+.bri-layer .bri-actor, .bri-layer .bri-popup { position: absolute; top: 0; left: 0; }
+.bri-layer .bri-actor {
+  display: grid; place-items: center; padding: 0; min-height: 0; border: 0;
+  background: transparent; box-shadow: none; color: inherit; pointer-events: auto;
+  transition: none; --gaze: 0px;
+}
+.learner-experience .bri-layer .bri-actor:is(:hover,:focus,:active) {
+  background: transparent; box-shadow: none;
+}
+.bri-actor svg { width: 100%; height: 100%; overflow: visible; }
+.bri-actor .bri-pupil { transform: translateX(var(--gaze)); }
+.bri-actor .bri-trail, .bri-actor .bri-lid { opacity: 0; }
+.bri-actor[data-pose="flying"] { pointer-events: none; opacity: .72; }
+.bri-actor[data-pose="flying"] .bri-trail { opacity: .45; }
+.bri-bookmark { transform-origin: 131px 99px; }
+.bri-actor[data-pose="flying"] .bri-bookmark { transform: rotate(-14deg); }
+.bri-actor[data-pose="curious"] svg { rotate: -7deg; }
+.bri-actor[data-pose="looking"] .bri-pupil { transform: translate(var(--gaze),-2px); }
+.bri-actor[data-pose="pointing"] .bri-arm.left { transform: rotate(22deg); }
+.bri-actor[data-pose="reassuring"] .bri-lid { opacity: 1; }
+.bri-actor[data-pose="reassuring"] .bri-pupil { opacity: 0; }
+.bri-actor[data-pose="greeting"] .bri-arm.right { animation: bri-wave 300ms ease-in-out 2 alternate; }
+.bri-actor[data-pose="happy"] svg, .bri-actor[data-pose="greeting"] svg { animation: bri-jump 420ms ease-out; }
+@keyframes bri-wave { to { transform: rotate(-32deg); } }
+@keyframes bri-jump { 22% { transform: scaleY(.9); } 54% { transform: translateY(-7px); } }
+.bri-popup {
+  display: flex; align-items: center; gap: 5px; max-width: min(212px,calc(100vw - 18px));
+  width: max-content; padding: 6px 7px 6px 11px; border-radius: 13px; border: 1px solid #cfc4fa;
+  background: #fff; box-shadow: 0 7px 22px #23194a22; font-size: .86rem; line-height: 1.38;
+}
+.bri-popup .bri-close {
+  padding: 0; min-width: 28px; min-height: 32px; flex: none; pointer-events: auto;
+  color: var(--navy); background: var(--lav); box-shadow: none;
+}
+.bri-popup[hidden], .bri-actor[hidden] { display: none !important; }
+body:has(dialog[open], [aria-modal="true"]) .bri-layer { visibility: hidden; }
+.learner-reduced .bri-actor *, .learner-reduced .bri-actor { animation: none !important; }
+.learner-reduced .bri-trail { display: none; }
+@media (min-width: 850px) and (max-width: 1360px) {
+  .learner-experience > main { width: calc(100% - 152px); max-width: 1200px; }
+}
+@media (max-width: 760px) {
+  .learner-mini-dock { width: 54px; height: 44px; }
+  .learner-experience .learner-companion-controls { align-items: center; flex-wrap: wrap; }
 }

@@ -18,7 +18,7 @@ Use a single family of rounded outline icons. Primary, secondary, and destructiv
 
 ## Bri and audio
 
-Bri uses procedural WebGL arch geometry and reusable rounded meshes. It loads after critical content, draws only in a small canvas, caps device pixel ratio and pauses when hidden or offscreen. Reduced motion draws a static pose. A static SVG is the fallback when rendering cannot start. Sound remains opt-in through separate music and effect channels. No setting is required for Bri to appear. See [learner experience](learner-experience.md) for behavior and [local demo](local-frontend-demo.md) for testing.
+Bri follows major learner targets using one interactive SVG layer. Its dock and speech bubble use available space around controls. Reduced motion uses static poses and direct placement. See [learner experience](learner-experience.md) and the [local demo](local-frontend-demo.md).
 
 ## Representative review
 
@@ -32,4 +32,4 @@ Compare the learner home at 1440 px and the instructor editor and admin review a
 
 ## Interface guideline review
 
-Reviewed the [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md) against the edited UI. The shared patterns use native links and controls, visible focus, labeled inputs, inline or live status, and confirmation for destructive actions. The review added keyboard scroll clearance, compound touch feedback, contained dialog scrolling, native select colors, tabular numeric formatting, and a four-second cap per automatic Bri pose. Browse filters and pagination retain URL state. The keyboard menu and decision jump should be tested again after any layout or breakpoint change. This is a targeted review and browser smoke check rather than a complete accessibility certification.
+Reviewed the [Web Interface Guidelines](https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md) against the edited UI. The shared patterns use native links and controls, visible focus, labeled inputs, inline or live status, and confirmation for destructive actions. The review added keyboard scroll clearance, compound touch feedback, contained dialog scrolling, native select colors, tabular numeric formatting, and bounded Bri reactions. Browse filters and pagination retain URL state. The keyboard menu and decision jump should be tested again after any layout or breakpoint change. This is a targeted review and browser smoke check rather than a complete accessibility certification.
