@@ -1,27 +1,47 @@
-# Node.js dependencies and local output
+# Dependencies and generated output
 node_modules/
+dist/
+build/
+out/
+.cache/
+.vite/
+*.tsbuildinfo
 coverage/
 test-results/
+playwright-report/
+
+# Logs and temporary files
 *.log
+*.tmp
+*.temp
+tmp/
+.tmp/
 .node_repl_history
 
 # Local configuration
 .env
 .env.*
+!.env.sample
+!.env.*.sample
 !.env.example
+!.env.*.example
+.my.cnf
+.mylogin.cnf
+*.local.sql
+*.sql.dump
 
 # Local editor and OS artifacts
 .vscode/
 .idea/
 *.swp
+*.swo
+*~
 .DS_Store
 Thumbs.db
+Desktop.ini
 
 # Local uploads and private data
-**/uploads/*
-!storage/uploads/.gitkeep
-/storage/tmp/*
-!/storage/tmp/.gitkeep
-/storage/.maintenance.lock
+uploads/
 private-storage/
 .local-demo/
+storage/.maintenance.lock

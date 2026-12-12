@@ -1,0 +1,41 @@
+:root,
+[data-theme="botanical"] {
+  --warm-ivory: #f7f6f0;
+  --sage-green: #b9cdb9;
+  --mist-blue: #c7dbe8;
+  --soft-sand: #dfd0ba;
+  --muted-lilac: #d5cde3;
+  --deep-forest: #345640;
+  --deep-slate: #293d46;
+  --white: #ffffff;
+
+  --background: var(--warm-ivory);
+  --surface: var(--white);
+  --primary-action: var(--deep-forest);
+  --on-primary-action: var(--white);
+  --primary-text: var(--deep-slate);
+  --secondary-text: #455a63;
+  --border: #9aa99d;
+  --focus-indicator: #176188;
+  --success: #315c40;
+  --warning: #805412;
+  --error: #9e3546;
+
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1.25rem;
+  --font-body: "Nunito", "Be Vietnam Pro", system-ui, sans-serif;
+  --font-heading: "Be Vietnam Pro", "Nunito", system-ui, sans-serif;
+  --surface-shadow: 0 0.25rem 1.25rem rgb(41 61 70 / 8%);
+  --motion-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  [data-theme="botanical"] {
+    --motion-duration: 0ms;
+  }
+}

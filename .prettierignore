@@ -1,0 +1,7 @@
+.git
+.local-demo
+**/.cache
+**/dist
+**/build
+**/coverage
+package-lock.json

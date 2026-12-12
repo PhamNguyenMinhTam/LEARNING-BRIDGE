@@ -1,25 +1,39 @@
 {
-  "name": "learning-bridge",
-  "version": "1.0.0",
+  "name": "mindora",
+  "version": "0.1.0",
   "private": true,
-  "type": "module",
+  "workspaces": [
+    "frontend",
+    "backend",
+    "shared"
+  ],
   "engines": {
-    "node": "^24.10.0"
+    "node": "^22.12.0 || ^24.0.0",
+    "npm": ">=10"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env server/server.js",
-    "dev": "node --watch --env-file-if-exists=.env server/server.js",
-    "check": "node scripts/check-syntax.js",
-    "test": "node --test test/foundation.test.js test/auth.test.js test/authorization.test.js test/instructors.test.js test/guide-authoring.test.js test/resources.test.js test/pdf-storage.test.js test/coverage.test.js test/study-plans.test.js test/self-check.test.js test/guide-lifecycle.test.js test/reviews.test.js test/discovery.test.js test/feedback.test.js test/pilot.test.js",
-    "storage:cleanup": "node --env-file-if-exists=.env scripts/cleanup-storage.js",
-    "admin:create": "node --env-file-if-exists=.env scripts/create-admin.js"
+    "predev": "npm run build -w @mindora/shared",
+    "dev": "concurrently --kill-others --names frontend,backend \"npm run dev -w @mindora/frontend\" \"npm run dev -w @mindora/backend\"",
+    "dev:frontend": "npm run predev && npm run dev -w @mindora/frontend",
+    "dev:backend": "npm run predev && npm run dev -w @mindora/backend",
+    "build": "npm run predev && npm run build -w @mindora/backend && npm run build -w @mindora/frontend",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run predev && npm run typecheck --workspaces --if-present",
+    "test": "npm run predev && vitest run"
   },
-  "dependencies": {
-    "busboy": "^1.6.0",
-    "express": "^5.3.0",
-    "express-mysql-session": "^3.0.3",
-    "express-rate-limit": "^8.7.5",
-    "express-session": "^1.19.0",
-    "mysql2": "^3.26.1"
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "@types/node": "^22.19.0",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "globals": "^16.5.0",
+    "prettier": "^3.7.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^3.2.6",
+    "vite": "^7.3.0"
   }
 }
