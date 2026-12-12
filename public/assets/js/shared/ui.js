@@ -30,10 +30,10 @@ export const badge = (text, kind='') => el('span',{class:'pill '+(kind || ({
 })[text] || 'neutral')},text);
 export const p = (value, className) => value ? el('p',{class:className},value) : null;
 export function field(label,name,value='',options={}) {
-  const { type='text', choices, required=false, maxLength } = options;
+  const { type='text', choices, required=false, maxLength, placeholder } = options;
   const input = choices ? el('select',{name,required},choices.map(([key,text]) =>
     el('option',{value:key,selected:String(value ?? '')===String(key)},text))) :
-    el(type==='textarea'?'textarea':'input',{...(type==='textarea'?{}:{type}),name,value:value ?? '',required,maxLength});
+    el(type==='textarea'?'textarea':'input',{...(type==='textarea'?{}:{type}),name,value:value ?? '',required,maxLength,placeholder});
   return el('label',{},label,input);
 }
 export const choices = (items, label='Chọn…') => [['',label],...items.map(x=>[x.id,x.title])];
@@ -54,7 +54,7 @@ export function state(text, kind='') { return el('p',{role:kind==='error'?'alert
 export function form(fields, label, action, { className, dirty=false, success='Đã lưu.' }={}) {
   const status = el('div',{'aria-live':'polite'});
   const submit = el('button',{type:'submit'},label);
-  const node = el('form',{class:className},fields,submit,status);
+  const node = el('form',{class:className,autocomplete:'off'},fields,submit,status);
   if (dirty) node.addEventListener('input',()=>{ node.dataset.dirty='true'; status.textContent='Có thay đổi chưa lưu.'; });
   node.addEventListener('submit',async event=>{
     event.preventDefault();

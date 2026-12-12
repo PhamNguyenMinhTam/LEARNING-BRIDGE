@@ -94,10 +94,10 @@ export async function review(){
   });
   const reason=(key,label)=>form([field('Lý do','reason','',{type:'textarea',required:true,maxLength:4000})],label,input=>act(key,input,label+'?'));
   main.replaceChildren(el('nav',{class:'breadcrumbs','aria-label':'Đường dẫn'},link('Hàng đợi duyệt',routes.reviews),' / Hồ sơ duyệt'),
-    el('header',{class:'title-row'},el('div',{},el('h1',{},data.guide.title),
-      p('Giảng viên: '+data.author.displayName,'page-context')),badge(statuses[data.guide.status])),
-    p(data.guide.audience,'page-context'),p(data.guide.scopeNote,'page-context'),
-    el('div',{class:'split'},guideContent(data),el('aside',{class:'rail'},
+    el('header',{class:'review-heading'},el('div',{},badge(statuses[data.guide.status]),el('h1',{},data.guide.title),
+      p('Giảng viên: '+data.author.displayName,'page-context'),p(data.guide.audience,'page-context'),p(data.guide.scopeNote,'page-context')),
+      link('Đến phần quyết định','#review-decision','button secondary')),
+    el('div',{class:'split review-layout'},guideContent(data),el('aside',{class:'rail',id:'review-decision',tabIndex:-1},
       panel('Quyết định duyệt',p('Duyệt hành chính và thẩm định chuyên môn là hai việc riêng.'),
         issueList(data.readiness.errors),issueList(data.readiness.warnings),approve,
         available.requestChanges&&el('details',{},el('summary',{},'Yêu cầu chỉnh sửa'),reason('request-changes','Gửi yêu cầu chỉnh sửa')),

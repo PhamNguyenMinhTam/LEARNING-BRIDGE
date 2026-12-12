@@ -191,7 +191,7 @@ export function mountBriScene(host,{ reduced, getState }) {
     frame=0;
     if (!visible || paused || lost || document.hidden) return;
     if (now-last>=33 || reduced()) { last=now;render(now); }
-    if (!reduced()) frame=requestAnimationFrame(tick);
+    if (!reduced() && now-since<4000) frame=requestAnimationFrame(tick);
   }
   function wake() {
     if (frame) cancelAnimationFrame(frame);

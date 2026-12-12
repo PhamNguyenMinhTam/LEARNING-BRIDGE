@@ -49,19 +49,19 @@ export async function editor(){
   if(!editable(data.guide.status)){go(paths.preview,{id});return;}
   const target=el('div',{id:'editor-content'});
   const notice=el('div',{'aria-live':'polite'});
-  const actionHint=p('Chọn mục cần lưu.', 'muted');
+  const actionHint=el('p',{class:'muted editor-save-status','aria-live':'polite'},'Chọn mục cần lưu.');
   let selectedForm;
   function enabledForm() {
     if(selectedForm?.isConnected && !selectedForm.closest('details:not([open])'))return selectedForm;
     const forms=[...target.querySelectorAll('form')].filter(node=>!node.closest('details:not([open])'));
     return forms.length===1 ? forms[0] : undefined;
   }
-  const saveAction=button('Lưu mục đang sửa',()=>enabledForm()?.requestSubmit(),'');
+  const saveAction=button('Lưu thay đổi',()=>enabledForm()?.requestSubmit(),'');
   function syncSave() {
     const current=enabledForm();
     const saving=Boolean(current?.querySelector('button[aria-busy="true"]'));
     saveAction.disabled=!current||saving;
-    saveAction.textContent=saving?'Đang lưu…':'Lưu mục đang sửa';
+    saveAction.textContent=saving?'Đang lưu…':'Lưu thay đổi';
     saveAction.setAttribute('aria-busy',String(saving));
   }
   target.addEventListener('ui-form-state',syncSave);
@@ -71,7 +71,9 @@ export async function editor(){
     syncSave();
   });
   target.addEventListener('toggle',syncSave,true);
-  target.addEventListener('input',()=>{actionHint.textContent='Có thay đổi chưa lưu.';});
+  target.addEventListener('input',()=>{
+    if(actionHint.textContent!=='Có thay đổi chưa lưu.')actionHint.textContent='Có thay đổi chưa lưu.';
+  });
   async function refresh(){
     try{data=await load();await render();actionHint.textContent='Đã lưu thay đổi.';notice.replaceChildren(state('Đã lưu thay đổi.'));target.focus();}
     catch{notice.replaceChildren(state('Thao tác đã lưu nhưng chưa tải lại được dữ liệu. Hãy tải lại trang.','error'));}

@@ -3,7 +3,8 @@ import {main,query,id,paths,href,go,el,p,link,panel,badge,field,form,empty,pager
 import { announceLearnerReaction } from './learner-experience.js';
 const subjectPath='/learner/subjects.html', lessonPath='/learner/lessons.html';
 const pub='/public';
-const searchForm=()=>form([field('Bạn muốn học gì?','q',query.get('q'),{maxLength:120})],'Tìm cầu nối',({q})=>go(paths.search,q.trim()?{q:q.trim()}:{}),{className:'toolbar'});
+const searchForm=()=>form([field('Bạn muốn học gì?','q',query.get('q'),{type:'search',maxLength:120,placeholder:'Ví dụ: Con trỏ…'})],
+  'Tìm cầu nối',({q})=>go(paths.search,q.trim()?{q:q.trim()}:{}),{className:'toolbar'});
 function graphic(i){
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 116 78');svg.setAttribute('aria-hidden','true');

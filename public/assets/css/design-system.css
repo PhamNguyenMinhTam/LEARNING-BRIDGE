@@ -255,6 +255,33 @@ details[open] > summary { color: var(--blue); }
 .workspace .rail h2 { font-size: 1.38rem; }
 .workspace .rail .panel { padding: 20px; }
 
+.learner-experience .learner-invitation button:not(.secondary) {
+  background: #fff;
+  color: var(--blue);
+  border-color: #c9bfef;
+}
+.learner-experience .learner-invitation button:hover { background: var(--lav); }
+.learner-experience .learner-hero-art .learner-bri[data-state="resting"] {
+  width: min(72%, 290px);
+  justify-self: center;
+  align-self: center;
+  margin: 0;
+}
+.review-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  background: transparent;
+  border: 0;
+}
+.review-heading h1 { max-width: 22ch; margin-bottom: 12px; }
+#review-decision { scroll-margin-top: 20px; }
+html:has([data-page="editor"]) { scroll-padding-top: 88px; }
+.workspace .split.review-layout > .rail { grid-row: auto; }
+
 @media (max-width: 1050px) {
   :root { --sidebar: 192px; --gutter: 24px; }
   .workspace .split { grid-template-columns: minmax(0,1fr) minmax(220px,270px); }
@@ -277,6 +304,12 @@ details[open] > summary { color: var(--blue); }
   .workspace .overview-grid { grid-template-columns: 1fr; }
   .editor-actions { top: 0; }
   .editor-actions .row { gap: 6px; }
+  .editor-actions { padding: 8px; gap: 4px; }
+  .editor-actions .row { width: 100%; }
+  .editor-actions .row > * { flex: 1; }
+  .editor-actions .editor-save-status { font-size: .8rem; }
+  .review-heading { margin-bottom: 16px; }
+  .review-heading h1 { max-width: none; }
   .learner-experience .hero { grid-template-columns: 1fr; }
   .learner-experience .learner-experience-bar { grid-template-columns: 1fr; }
   .learner-experience .learner-companion-controls { grid-area: 1 / 1; }
@@ -285,6 +318,12 @@ details[open] > summary { color: var(--blue); }
   .learner-experience .learner-cards .tile { min-height: 150px; }
   .learner-experience .learner-route-list { border-left: 0; padding-left: 0; }
 }
+
+:is(button,.button,summary,a) { touch-action: manipulation; -webkit-tap-highlight-color: #6654e833; }
+dialog { overscroll-behavior: contain; }
+th, td, .pagination { font-variant-numeric: tabular-nums; }
+h1, h2 { text-wrap: balance; }
+select { color: var(--navy); background-color: var(--surface); }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after { animation-duration: .001ms!important; transition-duration: .001ms!important; }
 }

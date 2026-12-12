@@ -10,6 +10,7 @@ async function login(){
   password.querySelector('input').autocomplete='current-password';
   const loginName=field('Tên đăng nhập','loginName','',{required:true,maxLength:120});
   loginName.querySelector('input').autocomplete='username';
+  loginName.querySelector('input').spellcheck=false;
   const toggle=button('Hiện mật khẩu',()=>{
     const input=password.querySelector('input');
     input.type=input.type==='password'?'text':'password';
