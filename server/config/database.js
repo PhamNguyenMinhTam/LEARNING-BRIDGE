@@ -3,9 +3,9 @@ import mysql from 'mysql2/promise';
 const connectTimeoutMs = 2000;
 const probeTimeoutMs = 3000;
 
-export function createPool({ host, port, user, password, database, connectionLimit }) {
+export function createPool({ host, port, user, password, database, connectionLimit }, { ssl } = {}) {
   return mysql.createPool({
-    host, port, user, password, database, connectionLimit,
+    host, port, user, password, database, connectionLimit, ssl,
     charset: 'utf8mb4',
     timezone: 'Z',
     connectTimeout: connectTimeoutMs,

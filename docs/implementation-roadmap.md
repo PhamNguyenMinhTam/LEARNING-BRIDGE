@@ -9,4 +9,4 @@
 7. **Learner access and self-checks.** **Step 8.1** adds [public subject and lesson discovery and published-guide search](public-discovery.md). **Step 8.2** adds [public guide detail, resource access, and read-only self-check content](public-guide-detail.md). **Step 8.3** adds [learner feedback and admin handling](feedback.md). **Step 8.4** adds [opt-in pilot event collection, admin summaries, and CSV export](pilot-measurement.md).
 8. **Feedback and pilot preparation.** Add feedback and abuse controls, confirm the pilot plan, and verify intended behavior before deployment.
 
-**Step 9 — UI/UX and Frontend Integration** is a separate task.
+**Step 9 — UI/UX and Frontend Integration** provides the role-based frontend and [local frontend demo](local-frontend-demo.md) for approval before deployment.

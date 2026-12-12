@@ -46,4 +46,4 @@ Run `npm install`, create a local `.env` from `.env.example`, and set the MySQL 
 
 - [Pilot event collection and admin reporting](docs/pilot-measurement.md)
 
-The next task is **Step 9 — UI/UX and Frontend Integration**.
+Step 9 integrates the learner, instructor and admin frontend. See the [local frontend demo](docs/local-frontend-demo.md) to run and review it before deployment.

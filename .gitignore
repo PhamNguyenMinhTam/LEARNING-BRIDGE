@@ -24,3 +24,4 @@ Thumbs.db
 !/storage/tmp/.gitkeep
 /storage/.maintenance.lock
 private-storage/
+.local-demo/

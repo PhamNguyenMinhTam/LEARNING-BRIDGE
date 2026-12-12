@@ -1,4 +1,5 @@
 import { once } from 'node:events';
+import { fileURLToPath } from 'node:url';
 import { createServer } from 'node:http';
 import { createApp } from './app.js';
 import { ConfigError, readConfig } from './config/env.js';
@@ -96,7 +97,12 @@ process.on('SIGTERM', () => { void shutdown(0); });
 
 try {
   const config = readConfig(process.env);
-  pool = createPool(config.db);
+  const demo = process.env.LOCAL_DEMO === 'true';
+  if (demo && (config.mode !== 'development' || config.host !== '127.0.0.1' ||
+    config.db.host !== '127.0.0.1' || config.db.database !== 'learning_bridge_frontend_demo')) {
+    throw new ConfigError('Local demo requires the dedicated database and loopback address.');
+  }
+  pool = createPool(config.db, demo ? { ssl: { rejectUnauthorized: false } } : {});
   try {
     await checkDatabase(pool);
   } catch (error) {
@@ -107,7 +113,7 @@ try {
   }
 
   if (!shuttingDown) {
-    storage = createPdfStorage();
+    storage = demo ? createPdfStorage(fileURLToPath(new URL('../.local-demo/storage/', import.meta.url))) : createPdfStorage();
     await storage.initialize();
     const unlock = await storage.acquireMaintenanceLock();
     if (shuttingDown) {

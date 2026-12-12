@@ -165,15 +165,17 @@ test('unexpected errors receive a generic 500 response', async () => {
 test('only existing public files are served', async () => {
   const home = await fetch(origin + '/');
   assert.equal(home.status, 200);
-  assert.match(await home.text(), /<title>Learning Bridge<\/title>/);
+  assert.match(await home.text(), /<title>Trang chủ · Learning Bridge<\/title>/);
 
-  const placeholder = await fetch(origin + '/instructor/dashboard.html');
-  assert.equal(placeholder.status, 200);
-  assert.match(await placeholder.text(), /<body><\/body>/);
+  const dashboard = await fetch(origin + '/instructor/dashboard.html');
+  assert.equal(dashboard.status, 200);
+  assert.match(await dashboard.text(), /data-page="instructorHome"/);
+  assert.equal((await fetch(origin + '/assets/js/shared/app.js')).status, 200);
 
   for (const path of [
     '/.env.example', '/.git/config', '/server/server.js', '/storage/uploads/.gitkeep',
-    '/database/schema.sql', '/docs/architecture.md', '/assets/images/.gitkeep', '/missing.html'
+    '/database/schema.sql', '/docs/architecture.md', '/assets/images/.gitkeep',
+    '/.local-demo/demo-access.txt', '/.local-demo/demo.env', '/missing.html'
   ]) {
     const response = await fetch(origin + path);
     assert.equal(response.status, 404, path);
