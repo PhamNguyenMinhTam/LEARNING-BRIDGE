@@ -1,0 +1,148 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    auth_sessions {
+        bigint id PK
+        bigint user_id FK "references users.id"
+    }
+    child_profiles {
+        bigint id PK
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    child_access_links {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint user_id FK "references users.id"
+        enum status
+        bigint created_by FK "references users.id"
+        bigint granted_by FK "references users.id"
+        bigint closed_by FK "references users.id"
+    }
+    learning_goals {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    sensory_profiles {
+        bigint child_id PK,FK "references child_profiles.id"
+        bigint updated_by FK "references users.id"
+    }
+    media_assets {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint uploaded_by FK "references users.id"
+        enum status
+    }
+    game_templates {
+        bigint id PK
+        enum engine_key
+        enum status
+    }
+    lessons {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id; learning_goals.(id,child_id)"
+        bigint goal_id FK "references learning_goals.(id,child_id)"
+        bigint template_id FK "references game_templates.id"
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    lesson_versions {
+        bigint id PK
+        bigint lesson_id FK "references lessons.(id,child_id)"
+        bigint child_id "references lessons.(id,child_id)"
+        int version_number
+        enum status
+        bigint created_by FK "references users.id"
+        bigint published_by FK "references users.id"
+    }
+    lesson_version_media {
+        bigint lesson_version_id PK,FK "references lesson_versions.id"
+        bigint media_asset_id PK,FK "references media_assets.id"
+    }
+    assignments {
+        bigint id PK
+        bigint child_id "references lesson_versions.(id,child_id)"
+        bigint lesson_version_id FK "references lesson_versions.(id,child_id)"
+        bigint assigned_by FK "references users.id"
+        enum status
+    }
+    learning_sessions {
+        bigint id PK
+        bigint assignment_id FK "references assignments.(id,child_id)"
+        bigint child_id "references assignments.(id,child_id)"
+        bigint started_by FK "references users.id"
+        enum mode
+        enum status
+    }
+    trial_results {
+        bigint id PK
+        bigint session_id FK "references learning_sessions.id"
+        smallint sequence_no
+        enum status
+    }
+    notes {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id; assignments.(id,child_id); learning_sessions.(id,child_id)"
+        bigint author_id FK "references users.id"
+        bigint assignment_id FK "references assignments.(id,child_id)"
+        bigint session_id FK "references learning_sessions.(id,child_id)"
+    }
+    activity_events {
+        bigint id PK
+        bigint actor_id FK "references users.id"
+        bigint child_id FK "references child_profiles.id"
+        enum channel
+    }
+    activity_recipients {
+        bigint event_id PK,FK "references activity_events.id"
+        bigint user_id PK,FK "references users.id"
+    }
+    privacy_erasure_jobs {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        enum status
+        bigint requested_by FK "references users.id"
+        bigint reviewed_by FK "references users.id"
+    }
+    users || ..o{ auth_sessions : "user_id"
+    users || ..o{ child_profiles : "created_by"
+    child_profiles || ..o{ child_access_links : "child_id"
+    users || ..o{ child_access_links : "user_id"
+    users || ..o{ child_access_links : "created_by"
+    users o| ..o{ child_access_links : "granted_by"
+    users o| ..o{ child_access_links : "closed_by"
+    child_profiles || ..o{ learning_goals : "child_id"
+    users || ..o{ learning_goals : "created_by"
+    child_profiles || --o| sensory_profiles : "child_id"
+    users || ..o{ sensory_profiles : "updated_by"
+    child_profiles o| ..o{ media_assets : "child_id"
+    users || ..o{ media_assets : "uploaded_by"
+    child_profiles || ..o{ lessons : "child_id"
+    learning_goals || ..o{ lessons : "goal_id, child_id"
+    game_templates || ..o{ lessons : "template_id"
+    users || ..o{ lessons : "created_by"
+    lessons || ..o{ lesson_versions : "lesson_id, child_id"
+    users || ..o{ lesson_versions : "created_by"
+    users o| ..o{ lesson_versions : "published_by"
+    lesson_versions || --o{ lesson_version_media : "lesson_version_id"
+    media_assets || --o{ lesson_version_media : "media_asset_id"
+    lesson_versions || ..o{ assignments : "lesson_version_id, child_id"
+    users || ..o{ assignments : "assigned_by"
+    assignments || ..o{ learning_sessions : "assignment_id, child_id"
+    users || ..o{ learning_sessions : "started_by"
+    learning_sessions || ..o{ trial_results : "session_id"
+    child_profiles || ..o{ notes : "child_id"
+    users || ..o{ notes : "author_id"
+    assignments o| ..o{ notes : "assignment_id, child_id"
+    learning_sessions o| ..o{ notes : "session_id, child_id"
+    users o| ..o{ activity_events : "actor_id"
+    child_profiles o| ..o{ activity_events : "child_id"
+    activity_events || --o{ activity_recipients : "event_id"
+    users || --o{ activity_recipients : "user_id"
+    child_profiles o| ..o{ privacy_erasure_jobs : "child_id"
+    users || ..o{ privacy_erasure_jobs : "requested_by"
+    users o| ..o{ privacy_erasure_jobs : "reviewed_by"

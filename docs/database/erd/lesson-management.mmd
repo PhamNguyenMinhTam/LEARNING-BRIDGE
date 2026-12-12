@@ -1,0 +1,71 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    child_profiles {
+        bigint id PK
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    learning_goals {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    media_assets {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint uploaded_by FK "references users.id"
+        enum status
+    }
+    game_templates {
+        bigint id PK
+        enum engine_key
+        enum status
+    }
+    lessons {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id; learning_goals.(id,child_id)"
+        bigint goal_id FK "references learning_goals.(id,child_id)"
+        bigint template_id FK "references game_templates.id"
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    lesson_versions {
+        bigint id PK
+        bigint lesson_id FK "references lessons.(id,child_id)"
+        bigint child_id "references lessons.(id,child_id)"
+        int version_number
+        enum status
+        bigint created_by FK "references users.id"
+        bigint published_by FK "references users.id"
+    }
+    lesson_version_media {
+        bigint lesson_version_id PK,FK "references lesson_versions.id"
+        bigint media_asset_id PK,FK "references media_assets.id"
+    }
+    assignments {
+        bigint id PK
+        bigint child_id "references lesson_versions.(id,child_id)"
+        bigint lesson_version_id FK "references lesson_versions.(id,child_id)"
+        bigint assigned_by FK "references users.id"
+        enum status
+    }
+    users || ..o{ child_profiles : "created_by"
+    child_profiles || ..o{ learning_goals : "child_id"
+    users || ..o{ learning_goals : "created_by"
+    child_profiles o| ..o{ media_assets : "child_id"
+    users || ..o{ media_assets : "uploaded_by"
+    child_profiles || ..o{ lessons : "child_id"
+    learning_goals || ..o{ lessons : "goal_id, child_id"
+    game_templates || ..o{ lessons : "template_id"
+    users || ..o{ lessons : "created_by"
+    lessons || ..o{ lesson_versions : "lesson_id, child_id"
+    users || ..o{ lesson_versions : "created_by"
+    users o| ..o{ lesson_versions : "published_by"
+    lesson_versions || --o{ lesson_version_media : "lesson_version_id"
+    media_assets || --o{ lesson_version_media : "media_asset_id"
+    lesson_versions || ..o{ assignments : "lesson_version_id, child_id"
+    users || ..o{ assignments : "assigned_by"

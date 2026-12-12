@@ -1,0 +1,33 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    child_profiles {
+        bigint id PK
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    learning_goals {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    sensory_profiles {
+        bigint child_id PK,FK "references child_profiles.id"
+        bigint updated_by FK "references users.id"
+    }
+    media_assets {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint uploaded_by FK "references users.id"
+        enum status
+    }
+    users || ..o{ child_profiles : "created_by"
+    child_profiles || ..o{ learning_goals : "child_id"
+    users || ..o{ learning_goals : "created_by"
+    child_profiles || --o| sensory_profiles : "child_id"
+    users || ..o{ sensory_profiles : "updated_by"
+    child_profiles o| ..o{ media_assets : "child_id"
+    users || ..o{ media_assets : "uploaded_by"

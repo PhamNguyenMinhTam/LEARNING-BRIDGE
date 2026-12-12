@@ -1,0 +1,54 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    child_profiles {
+        bigint id PK
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    assignments {
+        bigint id PK
+        bigint child_id "references lesson_versions.(id,child_id)"
+        bigint lesson_version_id FK "references lesson_versions.(id,child_id)"
+        bigint assigned_by FK "references users.id"
+        enum status
+    }
+    learning_sessions {
+        bigint id PK
+        bigint assignment_id FK "references assignments.(id,child_id)"
+        bigint child_id "references assignments.(id,child_id)"
+        bigint started_by FK "references users.id"
+        enum mode
+        enum status
+    }
+    notes {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id; assignments.(id,child_id); learning_sessions.(id,child_id)"
+        bigint author_id FK "references users.id"
+        bigint assignment_id FK "references assignments.(id,child_id)"
+        bigint session_id FK "references learning_sessions.(id,child_id)"
+    }
+    activity_events {
+        bigint id PK
+        bigint actor_id FK "references users.id"
+        bigint child_id FK "references child_profiles.id"
+        enum channel
+    }
+    activity_recipients {
+        bigint event_id PK,FK "references activity_events.id"
+        bigint user_id PK,FK "references users.id"
+    }
+    users || ..o{ child_profiles : "created_by"
+    users || ..o{ assignments : "assigned_by"
+    assignments || ..o{ learning_sessions : "assignment_id, child_id"
+    users || ..o{ learning_sessions : "started_by"
+    child_profiles || ..o{ notes : "child_id"
+    users || ..o{ notes : "author_id"
+    assignments o| ..o{ notes : "assignment_id, child_id"
+    learning_sessions o| ..o{ notes : "session_id, child_id"
+    users o| ..o{ activity_events : "actor_id"
+    child_profiles o| ..o{ activity_events : "child_id"
+    activity_events || --o{ activity_recipients : "event_id"
+    users || --o{ activity_recipients : "user_id"

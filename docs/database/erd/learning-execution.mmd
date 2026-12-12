@@ -1,0 +1,30 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    assignments {
+        bigint id PK
+        bigint child_id "references lesson_versions.(id,child_id)"
+        bigint lesson_version_id FK "references lesson_versions.(id,child_id)"
+        bigint assigned_by FK "references users.id"
+        enum status
+    }
+    learning_sessions {
+        bigint id PK
+        bigint assignment_id FK "references assignments.(id,child_id)"
+        bigint child_id "references assignments.(id,child_id)"
+        bigint started_by FK "references users.id"
+        enum mode
+        enum status
+    }
+    trial_results {
+        bigint id PK
+        bigint session_id FK "references learning_sessions.id"
+        smallint sequence_no
+        enum status
+    }
+    users || ..o{ assignments : "assigned_by"
+    assignments || ..o{ learning_sessions : "assignment_id, child_id"
+    users || ..o{ learning_sessions : "started_by"
+    learning_sessions || ..o{ trial_results : "session_id"

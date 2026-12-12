@@ -1,0 +1,43 @@
+flowchart LR
+    subgraph I["Identity & Patient Management"]
+        U[Accounts]
+        C[Child profiles]
+        A[Guardian and specialist consent]
+        G[Learning goals]
+    end
+    subgraph M["Personal Media Management"]
+        P[Media assets]
+    end
+    subgraph L["Interactive Lesson Studio"]
+        T[Game templates]
+        D[Lessons]
+        V[Lesson versions]
+        X[Assignments]
+    end
+    subgraph E["Learning Experience Engine"]
+        S[Sensory settings]
+        R[Learning sessions]
+        Q[Trial results]
+    end
+    subgraph J["Learning Journey"]
+        H[Derived learning history]
+    end
+    subgraph B["Collaboration & Activity"]
+        N[Notes]
+        F[Activity events]
+    end
+    U -->|"1 to 0..many"| A
+    C -->|"1 to 1..many consent episodes"| A
+    C -->|"1 to 0..many"| G
+    C -->|"0..1 to 0..many"| P
+    C -->|"1 to 0..1"| S
+    G -->|"1 to 0..many"| D
+    T -->|"1 to 0..many"| D
+    D -->|"1 to 0..many"| V
+    V <-->|"0..many to 0..many"| P
+    V -->|"1 to 0..many"| X
+    X -->|"1 to 0..many"| R
+    R -->|"1 to 0..many"| Q
+    Q -.-> H
+    C -->|"1 to 0..many"| N
+    C -->|"0..1 to 0..many"| F

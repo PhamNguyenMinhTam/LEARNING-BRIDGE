@@ -34,7 +34,7 @@ A fixed lesson can limit participation when its content, sensory intensity, or l
 
 ## Development status
 
-Step 02 provides the runnable engineering foundation, workspace placeholders, and a process health check. Step 03 defines the Database Blueprint & ERD. Database implementation follows that blueprint.
+Step 02 provides the runnable engineering foundation, workspace placeholders, and a process health check. Step 03 documents the Phase 1 Database Blueprint v1.0 for implementation in Step 04.
 
 ## Technical stack
 
@@ -49,7 +49,7 @@ Step 02 provides the runnable engineering foundation, workspace placeholders, an
 | `frontend/`          | Vite app, workspace routes, UI, feature boundaries, services, styles, and public assets. |
 | `backend/`           | Express API, middleware, config, tests, and modular monolith boundaries.                 |
 | `shared/`            | Shared package for API contracts and runtime utilities. Sources are under `shared/src`.  |
-| `database/`          | Placeholders for future migrations, seed fixtures, and database notes.                   |
+| `database/`          | Reserved for Step 04 migrations and seed fixtures.                                       |
 | `docs/`              | Architecture, API, design system, database, research, and testing notes.                 |
 | `tests/`, `scripts/` | Space for future cross-workspace tests and repository tooling.                           |
 
@@ -80,6 +80,7 @@ For a build, set `VITE_API_BASE_URL` in the environment or copy `frontend/.env.e
 
 - [Engineering foundation](docs/architecture/engineering-foundation.md)
 - [Module conventions](docs/architecture/module-conventions.md)
+- [Phase 1 Database Blueprint v1.0](docs/database/database-blueprint-v1.md)
 - [API response contract](docs/api/response-contract.md)
 - [Design tokens](docs/design-system/design-tokens.md)
 

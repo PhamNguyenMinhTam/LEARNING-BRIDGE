@@ -1,0 +1,40 @@
+erDiagram
+    users {
+        bigint id PK
+        enum status
+    }
+    auth_sessions {
+        bigint id PK
+        bigint user_id FK "references users.id"
+    }
+    child_profiles {
+        bigint id PK
+        bigint created_by FK "references users.id"
+        enum status
+    }
+    child_access_links {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        bigint user_id FK "references users.id"
+        enum status
+        bigint created_by FK "references users.id"
+        bigint granted_by FK "references users.id"
+        bigint closed_by FK "references users.id"
+    }
+    privacy_erasure_jobs {
+        bigint id PK
+        bigint child_id FK "references child_profiles.id"
+        enum status
+        bigint requested_by FK "references users.id"
+        bigint reviewed_by FK "references users.id"
+    }
+    users || ..o{ auth_sessions : "user_id"
+    users || ..o{ child_profiles : "created_by"
+    child_profiles || ..o{ child_access_links : "child_id"
+    users || ..o{ child_access_links : "user_id"
+    users || ..o{ child_access_links : "created_by"
+    users o| ..o{ child_access_links : "granted_by"
+    users o| ..o{ child_access_links : "closed_by"
+    child_profiles o| ..o{ privacy_erasure_jobs : "child_id"
+    users || ..o{ privacy_erasure_jobs : "requested_by"
+    users o| ..o{ privacy_erasure_jobs : "reviewed_by"
