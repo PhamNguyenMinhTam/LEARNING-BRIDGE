@@ -32,10 +32,11 @@ function character() {
 
 const clamp = (number, min, max) => Math.max(min,Math.min(max,number));
 
-export function createBri({ fallback, parent, reduced, active, signal }) {
+export function createBri({ fallback, parent, reduced, signal }) {
   const buddy = document.createElement('div');
   buddy.className = 'learner-bri';
   buddy.append(character());
+  let scene, requestedScene=false, disposed=false;
   let dock = fallback, flight, settling, follow, x = 0, y = 0, state, lastReaction, lastReactionAt = -Infinity;
   dock.append(buddy);
 
@@ -44,9 +45,10 @@ export function createBri({ fallback, parent, reduced, active, signal }) {
     state = name;
     buddy.dataset.state = name;
     buddy.dataset.gesture = choreography[name];
+    scene?.wake();
   }
 
-  function motionAllowed() { return active() && !reduced() && !document.hidden; }
+  function motionAllowed() { return !reduced() && !document.hidden; }
   function edgeAllowed() {
     const boundary = parent.getBoundingClientRect();
     return dock === fallback && window.innerWidth - boundary.right >= 86;
@@ -91,14 +93,25 @@ export function createBri({ fallback, parent, reduced, active, signal }) {
     cancel();
     x=y=0;
     buddy.style.transform='';
-    buddy.classList.toggle('edge',active() && edgeAllowed());
-    pose(active()?'idle':'resting');
+    buddy.classList.toggle('edge',!reduced() && edgeAllowed());
+    pose(reduced()?'resting':'idle');
+    scene?.wake();
   }
 
   function relocate() {
     dock = parent.querySelector('[data-bri-dock]') ?? fallback;
     dock.append(buddy);
     sync();
+    if (!requestedScene) {
+      requestedScene=true;
+      requestAnimationFrame(()=>requestAnimationFrame(async()=>{
+        if(disposed || signal.aborted)return;
+        try {
+          const { mountBriScene }=await import('./bri-scene.js');
+          if(!disposed && !signal.aborted)scene=mountBriScene(buddy,{reduced,getState:()=>state});
+        } catch { /* Keep the static SVG when the renderer does not start. */ }
+      }));
+    }
   }
 
   function welcome() {
@@ -113,7 +126,7 @@ export function createBri({ fallback, parent, reduced, active, signal }) {
   }
 
   function react(name, target, travel=false) {
-    if (!active() || document.hidden || document.querySelector('dialog[open]')) return;
+    if (document.hidden || document.querySelector('dialog[open]')) return;
     if (name === lastReaction && performance.now() - lastReactionAt < 180) return;
     lastReaction = name;
     lastReactionAt = performance.now();
@@ -137,5 +150,10 @@ export function createBri({ fallback, parent, reduced, active, signal }) {
       follow=setTimeout(()=>move(0,0,'idle',4),90);
     }
   },{signal,passive:true});
-  return { relocate, welcome, react, sync, pause:sync, dispose(){cancel();buddy.remove();} };
+  return {
+    relocate, welcome, react,
+    sync(){sync();scene?.setPaused(false);},
+    pause(){sync();scene?.setPaused(true);},
+    dispose(){disposed=true;cancel();scene?.dispose();buddy.remove();}
+  };
 }

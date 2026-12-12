@@ -44,20 +44,12 @@ export function startLearnerExperience(parent) {
     }
     const motion = controls.get('reduced').input;
     motion.disabled = system.matches;
-    rest.textContent = prefs.bri?'Cho Bri nghỉ':'Gọi Bri';
-    rest.setAttribute('aria-pressed',String(!prefs.bri));
   }
   async function activate() {
     audioNote.textContent = await audio.activate() ? '' : 'Trình duyệt chưa phát âm thanh. Bạn có thể thử lại.';
   }
 
-  const rest = button('Cho Bri nghỉ',()=>{
-    prefs.bri=!prefs.bri;
-    bubble.hidden=true;
-    save();
-    bri.sync();
-  });
-  const settings = el('details',{class:'learner-settings'},el('summary',{},'Tùy chọn trải nghiệm'));
+  const settings = el('details',{class:'learner-settings'},el('summary',{},'Âm thanh & chuyển động'));
   const settingsBody = el('div',{class:'learner-settings-body'});
   function toggle(key,title,suffix) {
     const input=el('input',{type:'checkbox'});
@@ -68,8 +60,8 @@ export function startLearnerExperience(parent) {
         prefs.invited=true;
         invitation.hidden=true;
       }
-      if (key==='reduced'||key==='bri') bri.sync();
       save();
+      if (key==='reduced') bri.sync();
       if (input.checked && (key==='music'||key==='effects')) void activate();
     },{signal});
     return el('label',{class:'check'},input,title,suffix&&el('small',{},suffix));
@@ -81,7 +73,7 @@ export function startLearnerExperience(parent) {
     input.addEventListener('input',()=>{prefs[key]=Number(input.value);save();},{signal});
     return el('label',{class:'learner-volume'},el('span',{},title,' · ',label),input);
   }
-  settingsBody.append(toggle('bri','Bri hoạt động'),toggle('reduced','Giảm chuyển động'),
+  settingsBody.append(toggle('reduced','Giảm chuyển động'),
     toggle('music','Nhạc nền'),slider('musicVolume','Âm lượng nhạc'),
     toggle('effects','Hiệu ứng âm thanh'),slider('effectsVolume','Âm lượng hiệu ứng'),
     toggle('muted','Tắt toàn bộ âm thanh'),button('Cho phép phát âm thanh',activate),audioNote);
@@ -95,14 +87,14 @@ export function startLearnerExperience(parent) {
     },''),
     button('Để sau',()=>{prefs.invited=true; invitation.hidden=true; save();}));
   const tray=el('section',{class:'learner-experience-bar','aria-label':'Trải nghiệm cùng Bri'},
-    el('div',{class:'learner-companion-controls'},dock,rest,settings),invitation,bubble);
+    el('div',{class:'learner-companion-controls'},dock,settings),invitation,bubble);
   document.querySelector('#header').after(tray);
 
-  const bri=createBri({fallback:dock,parent,reduced,active:()=>prefs.bri,signal});
+  const bri=createBri({fallback:dock,parent,reduced,signal});
   updateControls();
 
   function speak(type) {
-    if(!prefs.bri || !lines[type] || performance.now()-lastSpoken<4200 || lastBubble===type ||
+    if(!lines[type] || performance.now()-lastSpoken<4200 || lastBubble===type ||
       document.querySelector('dialog[open]')) return;
     lastBubble=type;
     lastSpoken=performance.now();
@@ -159,7 +151,7 @@ export function startLearnerExperience(parent) {
   system.addEventListener('change',()=>{updateControls();bri.sync();},{signal});
   document.addEventListener('visibilitychange',()=>{
     if(document.hidden){clearTimeout(hoverTimer);bri.pause();audio.pause();}
-    else audio.sync();
+    else {bri.sync();audio.sync();}
   },{signal});
   window.addEventListener('pagehide',event=>{
     clearTimeout(hoverTimer);clearTimeout(hideBubble);bri.pause();audio.pause();

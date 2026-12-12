@@ -24,7 +24,10 @@ export function el(tag, props = {}, ...children) {
 export const link = (label,url,style) => el('a',{href:url,class:style},label);
 export const button = (label, fn, style='secondary') => el('button',{type:'button',class:style,onclick:fn},label);
 export const panel = (title,...children) => el('section',{class:'panel'},el('h2',{},title),children);
-export const badge = (text, kind='') => el('span',{class:'pill '+kind},text);
+export const badge = (text, kind='') => el('span',{class:'pill '+(kind || ({
+  'Đã xuất bản':'good','Đáp ứng':'good','Chờ duyệt':'warn','Cần chỉnh sửa':'warn',
+  'Đáp ứng một phần':'warn','Không đáp ứng':'danger','Đã ẩn':'neutral'
+})[text] || 'neutral')},text);
 export const p = (value, className) => value ? el('p',{class:className},value) : null;
 export function field(label,name,value='',options={}) {
   const { type='text', choices, required=false, maxLength } = options;
@@ -57,6 +60,8 @@ export function form(fields, label, action, { className, dirty=false, success='�
     event.preventDefault();
     if (submit.disabled) return;
     submit.disabled=true;
+    submit.setAttribute('aria-busy','true');
+    node.dispatchEvent(new Event('ui-form-state',{bubbles:true}));
     status.replaceChildren(state('Đang xử lý…'));
     try {
       if (await action(values(node),node) === false) {
@@ -69,23 +74,34 @@ export function form(fields, label, action, { className, dirty=false, success='�
       status.replaceChildren(state(errorText(error),'error'));
       if (error.issues?.length) status.append(issueList(error.issues));
       if (error.status===401) status.append(link('Đăng nhập lại',paths.login));
-    } finally { submit.disabled=false; }
+    } finally {
+      submit.disabled=false;
+      submit.removeAttribute('aria-busy');
+      node.dispatchEvent(new Event('ui-form-state',{bubbles:true}));
+    }
   });
   return node;
 }
-export function confirmAction(message) {
+export function confirmAction(message, { title='Xác nhận thao tác', destructive=false } = {}) {
   return new Promise(resolve=>{
-    const dialog = el('dialog',{'aria-label':'Xác nhận thao tác'},el('form',{method:'dialog'},
-      p(message),el('div',{class:'row'},el('button',{value:'cancel',class:'secondary',autofocus:true},'Hủy'),
-        el('button',{value:'yes'},'Xác nhận'))));
+    const previous=document.activeElement;
+    const dialog = el('dialog',{'aria-label':title},el('form',{method:'dialog'},
+      el('div',{class:'dialog-head'},el('h2',{},title),
+        el('button',{value:'cancel',class:'icon-button',title:'Đóng','aria-label':'Đóng'},icon('close'))),
+      p(message),el('div',{class:'dialog-actions'},el('button',{value:'cancel',class:'secondary',autofocus:true},'Hủy'),
+        el('button',{value:'yes',class:destructive?'danger-button':undefined},'Xác nhận'))));
     document.body.append(dialog);
-    dialog.addEventListener('close',()=>{resolve(dialog.returnValue==='yes'); dialog.remove();},{once:true});
+    dialog.addEventListener('close',()=>{
+      resolve(dialog.returnValue==='yes');
+      dialog.remove();
+      if (previous?.isConnected) previous.focus();
+    },{once:true});
     dialog.showModal();
   });
 }
 export function pager(meta, path=location.pathname, params=Object.fromEntries(query)) {
   const {page,hasNextPage,totalPages}=meta;
-  return el('nav',{'aria-label':'Phân trang',class:'row'},
+  return el('nav',{'aria-label':'Phân trang',class:'row pagination'},
     page>1 && link('← Trang trước',href(path,{...params,page:page-1}),'button secondary'),
     el('span',{},'Trang '+page),
     (hasNextPage ?? page<totalPages) && link('Trang sau →',href(path,{...params,page:page+1}),'button secondary'));
@@ -108,14 +124,58 @@ export function bri(pose='welcome') {
   return svg;
 }
 export function empty(text){ return el('div',{class:'panel empty'},bri('curious'),state(text)); }
+
+const iconPaths={
+  home:'M3 10 12 3l9 7v10H3z M9 20v-7h6v7', book:'M3 5h6l3 2 3-2h6v14h-6l-3 2-3-2H3zM12 7v14',
+  search:'M15 15l6 6 M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0z', users:'M16 21v-3a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v3m18 0v-3a4 4 0 0 0-3-4M13 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0zm4-3a3 3 0 0 1 0 6',
+  review:'M6 4h12v17H6z M9 9h6 M9 13h6 M9 17h3', feedback:'M3 4h18v12H9l-6 4z M7 8h10 M7 12h6',
+  chart:'M4 3v17h17 M8 16v-4 M13 16V7 M18 16V4', exit:'M10 4H4v16h6 M9 12h12m-4-4 4 4-4 4',
+  menu:'M4 6h16 M4 12h16 M4 18h16', close:'m6 6 12 12 M18 6 6 18'
+};
+export function icon(name) {
+  const ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('aria-hidden','true');
+  svg.classList.add('ui-icon');
+  const path=document.createElementNS(ns,'path');
+  path.setAttribute('d',iconPaths[name]??iconPaths.book);
+  svg.append(path);
+  return svg;
+}
+
 export function nav(role) {
-  const links = role==='instructor' ? [['Tổng quan','/instructor/dashboard.html'],['Cầu nối của tôi','/instructor/bridges.html']] :
-    role==='admin' ? [['Tổng quan','/admin/dashboard.html'],['Hàng đợi duyệt','/admin/reviews.html'],['Giảng viên','/admin/instructors.html'],['Phản hồi','/admin/feedback.html'],['Thí điểm','/admin/pilot.html']] :
-    [['Trang chủ','/'],['Môn học','/learner/subjects.html'],['Tìm cầu nối',paths.search],['Đăng nhập',paths.login]];
-  const bar=el('div',{class:'bar'},link(el('span',{class:'row'},el('span',{class:'mark','aria-hidden':'true'},'⌒'),'Learning Bridge'),'/', 'brand'),
-    el('nav',{class:'nav','aria-label':'Điều hướng'},links.map(([text,url])=>link(text,url)),
-      role && button('Đăng xuất',async()=>{try{await write('/auth/logout','POST');location.replace(paths.login);}catch(e){main.prepend(state(errorText(e),'error'));}})));
-  document.querySelector('#header').replaceChildren(bar);
+  const links = role==='instructor' ? [['Tổng quan','/instructor/dashboard.html','home'],['Cầu nối của tôi','/instructor/bridges.html','book']] :
+    role==='admin' ? [['Tổng quan','/admin/dashboard.html','home'],['Hàng đợi duyệt','/admin/reviews.html','review'],
+      ['Giảng viên','/admin/instructors.html','users'],['Phản hồi','/admin/feedback.html','feedback'],['Thí điểm','/admin/pilot.html','chart']] :
+    [['Trang chủ','/','home'],['Môn học','/learner/subjects.html','book'],['Tìm cầu nối',paths.search,'search'],['Đăng nhập',paths.login,'exit']];
+  const navList=el('nav',{id:'primary-navigation',class:'nav','aria-label':'Điều hướng chính'},links.map(([text,url,symbol])=>{
+    const here=location.pathname===url;
+    const related=(url==='/instructor/bridges.html'&&/bridge-(editor|preview)/.test(location.pathname)) ||
+      (url==='/admin/reviews.html'&&location.pathname===paths.review);
+    return el('a',{href:url,'aria-current':here?'page':related?'location':undefined},icon(symbol),text);
+  }));
+  const brand=link([el('span',{class:'mark','aria-hidden':'true'},'⌒'),el('span',{},'Learning Bridge')],'/', 'brand');
+  const header=document.querySelector('#header');
+  if(!role){
+    header.replaceChildren(el('div',{class:'bar public-bar'},brand,navList));
+    return;
+  }
+  const toggle=button(icon('menu'),()=>{
+    const open=header.classList.toggle('menu-open');
+    toggle.setAttribute('aria-expanded',String(open));
+  },'icon-button workspace-menu');
+  toggle.setAttribute('aria-label','Menu điều hướng');toggle.setAttribute('aria-controls',navList.id);
+  toggle.title='Menu điều hướng';
+  toggle.setAttribute('aria-expanded','false');
+  const signOut=button([icon('exit'),'Đăng xuất'],async()=>{
+    try{await write('/auth/logout','POST');location.replace(paths.login);}
+    catch(e){main.prepend(state(errorText(e),'error'));}
+  },'secondary');
+  header.replaceChildren(el('div',{class:'bar workspace-bar'},
+    el('div',{class:'workspace-brand'},brand,toggle),
+    p(role==='admin'?'Quản trị viên':'Giảng viên','workspace-label'),
+    navList,el('div',{class:'workspace-links'},link([icon('book'),'Khu học tập'],'/'),signOut)));
 }
 const issueLabels={GUIDE_FIELD_REQUIRED:'Điền thông tin bắt buộc của cầu nối', LESSON_REQUIRED:'Chọn bài học',
   PRIMARY_REFERENCE_REQUIRED:'Bổ sung tài liệu chính', NO_REQUIREMENTS:'Thêm yêu cầu học tập', NO_USABLE_RESOURCES:'Thêm tài nguyên phù hợp',

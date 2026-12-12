@@ -1,6 +1,6 @@
 import {api,write} from '../shared/api.js';
 import {main,id,query,href,go,el,p,link,button,panel,badge,field,form,empty,pager,statuses,categories,choices,options,paths,
-  confirmAction,state,errorText,historyList,issueList} from '../shared/ui.js';
+  confirmAction,state,errorText,historyList,issueList,icon} from '../shared/ui.js';
 import {guideContent} from './learner.js';
 function filters(keys){return Object.fromEntries(keys.filter(k=>query.has(k)).map(k=>[k,query.get(k)]));}
 function updateRoute(input){go(location.pathname,Object.fromEntries(Object.entries(input).filter(([,v])=>v!=='')));}
@@ -11,11 +11,18 @@ function table(headers,rows){return el('div',{class:'table-wrap'},el('table',{},
 const routes={reviews:'/admin/reviews.html',feedback:'/admin/feedback.html',accounts:'/admin/instructors.html',pilot:'/admin/pilot.html'};
 export async function adminHome(){
   const [reviews,feedback]=await Promise.all([api('/reviews?pageSize=5'),api('/feedback?pageSize=5')]);
-  main.replaceChildren(el('h1',{},'Không gian quản trị'),el('div',{class:'grid'},[
-    ['Hàng đợi duyệt',routes.reviews,'Xem hướng dẫn đang chờ duyệt'],['Phản hồi',routes.feedback,feedback.pagination.total+' phản hồi đang mở'],
-    ['Giảng viên',routes.accounts,'Quản lý tài khoản giảng viên'],['Thí điểm',routes.pilot,'Xem thống kê lượt được báo cáo']
-  ].map(([title,url,desc])=>link([el('h2',{},title),p(desc)],url,'card tile'))),
-  panel('Đang chờ duyệt',reviews.guides.length?el('ul',{},reviews.guides.map(g=>el('li',{},link(g.title,href(paths.review,{id:g.id}))))):p('Chưa có cầu nối chờ duyệt.')));
+  const tasks=[
+    ['Phản hồi',routes.feedback,feedback.pagination.total+' phản hồi đang mở','feedback'],
+    ['Giảng viên',routes.accounts,'Quản lý tài khoản giảng viên','users'],
+    ['Thí điểm',routes.pilot,'Xem số lượt được báo cáo','chart']
+  ];
+  main.replaceChildren(el('div',{class:'title-row'},el('div',{},p('VẬN HÀNH NỘI DUNG','eyebrow'),el('h1',{},'Tổng quan quản trị')),
+    link('Mở hàng đợi',routes.reviews,'button')),
+    el('div',{class:'overview-grid'},panel('Đang chờ duyệt',reviews.guides.length?el('ul',{class:'workspace-list'},
+      reviews.guides.map(g=>el('li',{},el('div',{class:'row'},link(g.title,href(paths.review,{id:g.id})),badge(statuses[g.status])),
+        p(g.author.displayName,'muted')))):p('Chưa có cầu nối chờ duyệt.')),
+      panel('Việc quản trị',tasks.map(([title,url,desc,symbol])=>link([icon(symbol),
+        el('div',{},el('strong',{},title),p(desc,'muted'))],url,'workspace-task')))));
 }
 export async function accounts(){
   const input=filters(['search','active','page']);
@@ -31,14 +38,18 @@ export async function accounts(){
       el('details',{},el('summary',{},'Quản lý'),form([field('Tên hiển thị','displayName',user.displayName,{required:true,maxLength:160})],
         'Lưu tên',async v=>{await write(endpoint,'PATCH',v);await accounts();}),
         button(user.active?'Vô hiệu hóa':'Kích hoạt',async()=>{
-          if(!await confirmAction(user.active?'Giảng viên sẽ không thể đăng nhập. Nội dung đã xuất bản vẫn công khai. Tiếp tục?':'Kích hoạt lại tài khoản này?'))return;
+          if(!await confirmAction(user.active?'Giảng viên sẽ không thể đăng nhập. Nội dung đã xuất bản vẫn công khai.':'Cho phép giảng viên đăng nhập trở lại.',
+            {title:user.active?'Vô hiệu hóa tài khoản':'Kích hoạt tài khoản',destructive:user.active}))return;
           try{await write(endpoint+'/status','PATCH',{active:!user.active});await accounts();}catch(e){statusBox.replaceChildren(state(errorText(e),'error'));}
         }),statusBox)];
   });
-  main.replaceChildren(el('h1',{},'Tài khoản giảng viên'),panel('Tạo tài khoản',create),
-    panel('Danh sách tài khoản',form([field('Tìm theo tên','search',input.search,{maxLength:120}),
+  main.replaceChildren(el('h1',{},'Tài khoản giảng viên'),
+    form([field('Tìm theo tên','search',input.search,{maxLength:120}),
       field('Trạng thái','active',input.active,{choices:[['','Tất cả'],['true','Đang hoạt động'],['false','Đã vô hiệu hóa']]})],
-      'Lọc',updateRoute,{className:'toolbar'}),rows.length?table(['Tên','Tài khoản','Trạng thái','Thao tác'],rows):empty('Không tìm thấy giảng viên.'),pager(data.pagination)));
+      'Lọc',updateRoute,{className:'toolbar'}),
+    el('div',{class:'overview-grid'},panel('Danh sách tài khoản',
+      rows.length?table(['Tên','Tài khoản','Trạng thái','Thao tác'],rows):empty('Không tìm thấy giảng viên.'),pager(data.pagination)),
+      panel('Tạo tài khoản',create)));
 }
 export async function reviews(){
   const input=filters(['status','subjectId','lessonId','page']);
@@ -56,7 +67,7 @@ export async function review(){
   const endpoint='/reviews/'+encodeURIComponent(id);
   const [data,history]=await Promise.all([api(endpoint),api(href(endpoint+'/history',{page:pageno()}))]);
   async function act(path,body,confirmation){
-    if(!await confirmAction(confirmation))return false;
+    if(!await confirmAction(confirmation,{title:path==='approve'?'Duyệt và xuất bản':'Xác nhận quyết định',destructive:path==='hide'}))return false;
     try{await write(endpoint+'/'+path,'POST',body);await review();}
     catch(error){if(error.status===409){await review();main.prepend(state('Trạng thái đã đổi. Nội dung mới nhất đã được tải.','error'));return false;}throw error;}
   }
@@ -82,8 +93,10 @@ export async function review(){
       'Xuất bản cầu nối này?');
   });
   const reason=(key,label)=>form([field('Lý do','reason','',{type:'textarea',required:true,maxLength:4000})],label,input=>act(key,input,label+'?'));
-  main.replaceChildren(link('← Hàng đợi duyệt',routes.reviews),badge(statuses[data.guide.status]),el('h1',{},data.guide.title),
-    p('Giảng viên: '+data.author.displayName),p(data.guide.audience),p(data.guide.scopeNote),
+  main.replaceChildren(el('nav',{class:'breadcrumbs','aria-label':'Đường dẫn'},link('Hàng đợi duyệt',routes.reviews),' / Hồ sơ duyệt'),
+    el('header',{class:'title-row'},el('div',{},el('h1',{},data.guide.title),
+      p('Giảng viên: '+data.author.displayName,'page-context')),badge(statuses[data.guide.status])),
+    p(data.guide.audience,'page-context'),p(data.guide.scopeNote,'page-context'),
     el('div',{class:'split'},guideContent(data),el('aside',{class:'rail'},
       panel('Quyết định duyệt',p('Duyệt hành chính và thẩm định chuyên môn là hai việc riêng.'),
         issueList(data.readiness.errors),issueList(data.readiness.warnings),approve,

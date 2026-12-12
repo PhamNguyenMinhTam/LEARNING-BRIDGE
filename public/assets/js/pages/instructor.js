@@ -7,19 +7,26 @@ const editable=s=>['draft','changes_requested'].includes(s);
 const sectionNames={basics:'Thông tin',requirements:'Yêu cầu',resources:'Tài nguyên',coverage:'Đối chiếu',study:'Lộ trình',questions:'Tự kiểm tra'};
 const pageSection=Object.hasOwn(sectionNames,query.get('section'))?query.get('section'):'basics';
 const editorLink=(guideId,section)=>href(paths.editor,{id:guideId,...(section?{section}:{})});
-function cards(rows){return rows.length?el('div',{class:'grid'},rows.map(g=>el('article',{class:'card'},
-  badge(statuses[g.status]),el('h3',{},g.title),link(editable(g.status)?'Soạn nội dung':'Xem nội bộ',editable(g.status)?editorLink(g.id):href(paths.preview,{id:g.id}))))):empty('Không có cầu nối trong danh sách này.');}
+function guideRows(rows){
+  return rows.length?el('ul',{class:'workspace-list'},rows.map(g=>el('li',{},el('div',{class:'row'},
+    el('div',{},el('strong',{},g.title),' ',badge(statuses[g.status])),
+    link(editable(g.status)?'Soạn nội dung':'Xem nội bộ',editable(g.status)?editorLink(g.id):href(paths.preview,{id:g.id}),'button secondary')
+  )))):empty('Không có cầu nối trong danh sách này.');
+}
 export async function instructorHome(){
   const [recent,revision]=await Promise.all([api('/bridges?pageSize=6'),api('/bridges?status=changes_requested&pageSize=6')]);
-  main.replaceChildren(el('div',{class:'title-row'},el('h1',{},'Không gian giảng viên'),link('Tạo cầu nối',paths.editor,'button')),
-    panel('Cần chỉnh sửa',cards(revision.guides)),panel('Cập nhật gần đây',cards(recent.guides),link('Cầu nối của tôi',ownPath)));
+  main.replaceChildren(el('div',{class:'title-row'},el('div',{},p('KHÔNG GIAN SOẠN THẢO','eyebrow'),el('h1',{},'Tổng quan giảng viên')),
+    link('Tạo cầu nối',paths.editor,'button')),
+    el('div',{class:'overview-grid'},panel('Cập nhật gần đây',guideRows(recent.guides),link('Xem tất cả cầu nối',ownPath)),
+      panel('Cần chỉnh sửa',guideRows(revision.guides))));
 }
 export async function own(){
   const status=query.get('status')??'';
   const data=await api(href('/bridges',{page:query.get('page')??1,...(status?{status}:{})}));
   main.replaceChildren(el('div',{class:'title-row'},el('h1',{},'Cầu nối của tôi'),link('Tạo cầu nối',paths.editor,'button')),
-    el('nav',{class:'row','aria-label':'Trạng thái'},[['','Tất cả'],...options(statuses)].map(([key,label])=>link(label,href(ownPath,key?{status:key}:{}),'button '+(key===status?'':'secondary')))),
-    cards(data.guides),pager(data.pagination));
+    el('nav',{class:'row section-tabs','aria-label':'Trạng thái'},[['','Tất cả'],...options(statuses)].map(([key,label])=>
+      el('a',{href:href(ownPath,key?{status:key}:{}),class:'button','aria-current':key===status?'page':undefined},label))),
+    panel('Danh sách cầu nối',guideRows(data.guides)),pager(data.pagination));
 }
 const textField=(label,key,value,required=false)=>field(label,key,value,{type:'textarea',maxLength:8000,required});
 const clean=input=>Object.fromEntries(Object.entries(input).map(([key,value])=>[key,typeof value==='string'?value.trim()||null:value]));
@@ -42,8 +49,31 @@ export async function editor(){
   if(!editable(data.guide.status)){go(paths.preview,{id});return;}
   const target=el('div',{id:'editor-content'});
   const notice=el('div',{'aria-live':'polite'});
+  const actionHint=p('Chọn mục cần lưu.', 'muted');
+  let selectedForm;
+  function enabledForm() {
+    if(selectedForm?.isConnected && !selectedForm.closest('details:not([open])'))return selectedForm;
+    const forms=[...target.querySelectorAll('form')].filter(node=>!node.closest('details:not([open])'));
+    return forms.length===1 ? forms[0] : undefined;
+  }
+  const saveAction=button('Lưu mục đang sửa',()=>enabledForm()?.requestSubmit(),'');
+  function syncSave() {
+    const current=enabledForm();
+    const saving=Boolean(current?.querySelector('button[aria-busy="true"]'));
+    saveAction.disabled=!current||saving;
+    saveAction.textContent=saving?'Đang lưu…':'Lưu mục đang sửa';
+    saveAction.setAttribute('aria-busy',String(saving));
+  }
+  target.addEventListener('ui-form-state',syncSave);
+  target.addEventListener('focusin',event=>{
+    const current=event.target.closest('form');
+    if(current)selectedForm=current;
+    syncSave();
+  });
+  target.addEventListener('toggle',syncSave,true);
+  target.addEventListener('input',()=>{actionHint.textContent='Có thay đổi chưa lưu.';});
   async function refresh(){
-    try{data=await load();await render();notice.replaceChildren(state('Đã lưu thay đổi.'));target.focus();}
+    try{data=await load();await render();actionHint.textContent='Đã lưu thay đổi.';notice.replaceChildren(state('Đã lưu thay đổi.'));target.focus();}
     catch{notice.replaceChildren(state('Thao tác đã lưu nhưng chưa tải lại được dữ liệu. Hãy tải lại trang.','error'));}
   }
   async function preserveOtherForms(node){
@@ -52,7 +82,11 @@ export async function editor(){
   }
   const guarded=(fn)=>async()=>{try{if(target.querySelector('[data-dirty]')&&!await confirmAction('Bỏ thay đổi chưa lưu trong mục này?'))return;await fn();}
     catch(e){notice.replaceChildren(state(errorText(e),'error'));}};
-  const remove=(endpoint)=>button('Xóa',guarded(async()=>{if(await confirmAction('Xác nhận xóa mục này?')){await write(endpoint,'DELETE');await refresh();}}));
+  const remove=(endpoint)=>button('Xóa',guarded(async()=>{
+    if(await confirmAction('Mục này sẽ bị xóa khỏi cầu nối.',{title:'Xóa mục',destructive:true})){
+      await write(endpoint,'DELETE');await refresh();
+    }
+  }),'danger-button');
   const editForm=(inputs,label,endpoint,method,transform=clean)=>form(inputs,label,async(input,node)=>{
     if(!await preserveOtherForms(node))return false;
     await write(endpoint,method,transform(input,node));
@@ -63,14 +97,26 @@ export async function editor(){
     return [-1,1].map(move=>{const next=index+move;
       const control=button(move<0?'↑ Lên':'↓ Xuống',guarded(async()=>{
         const ids=rows.map(r=>r.id);
+        const selector='[data-editor-item="'+CSS.escape(rows[index].id)+'"]';
+        const before=target.querySelector(selector)?.getBoundingClientRect().top;
         [ids[index],ids[next]]=[ids[next],ids[index]];
         await write(base+'/'+collection+'/order','PUT',{[key]:ids});await refresh();
+        const row=target.querySelector(selector);
+        if(row){
+          row.open=true;
+          if(before!==undefined && !matchMedia('(prefers-reduced-motion: reduce)').matches && row.animate){
+            const delta=Math.max(-130,Math.min(130,before-row.getBoundingClientRect().top));
+            row.animate([{transform:'translateY('+delta+'px)'},{transform:'translateY(0)'}],
+              {duration:280,easing:'ease-out'});
+          }
+          row.querySelector('summary').focus();
+        }
       }));
       control.disabled=next<0||next>=rows.length;return control;
     });
   }
   function itemList(rows,collection,orderKey,createEditor,title,makeEdit){
-    return panel(title,rows.map((r,index)=>el('details',{},el('summary',{},r.description??r.title??r.purpose??r.prompt),
+    return panel(title,rows.map((r,index)=>el('details',{'data-editor-item':r.id},el('summary',{},r.description??r.title??r.purpose??r.prompt),
       makeEdit(r),el('div',{class:'row'},orderKey&&orderControls(rows,index,collection,orderKey),remove(base+'/'+collection+'/'+r.id)))),
       el('details',{open:rows.length===0},el('summary',{},'Thêm mới'),createEditor));
   }
@@ -120,7 +166,7 @@ export async function editor(){
         panel('Tải PDF',p('Giới hạn mặc định 10 MiB. Chỉ tải tài liệu bạn có quyền chia sẻ.'),upload));
     }
     if(pageSection==='coverage'){
-      const inspector=el('div');
+      const inspector=el('div',{class:'matrix-inspector'});
       function inspect(requirementId,resourceId){
         if(!requirementId||!resourceId){inspector.replaceChildren(state('Chọn yêu cầu và tài nguyên.'));return;}
         const mapping=mappings.find(m=>m.requirementId===requirementId&&m.resourceId===resourceId);
@@ -129,9 +175,18 @@ export async function editor(){
           editForm([field('Mức đáp ứng','coverageLevel',mapping?.coverageLevel??'partial',{choices:options(levels)}),
             field('Vị trí đọc','readingLocation',mapping?.readingLocation,{maxLength:400}),textField('Giải thích','explanation',mapping?.explanation,true)],
             'Lưu đối chiếu',path,'PUT'),mapping&&remove(path)));
+        inspector.querySelector('select')?.focus();
       }
-      const eachCell=(r,s)=>button(levels[mappings.find(m=>m.requirementId===r.id&&m.resourceId===s.id)?.coverageLevel]??'Chưa đối chiếu',
-        guarded(()=>inspect(r.id,s.id)));
+      const eachCell=(r,s)=>{
+        const cell=button(levels[mappings.find(m=>m.requirementId===r.id&&m.resourceId===s.id)?.coverageLevel]??'Chưa đối chiếu',
+          guarded(()=>{
+            target.querySelectorAll('.matrix [aria-pressed=true]').forEach(node=>node.setAttribute('aria-pressed','false'));
+            cell.setAttribute('aria-pressed','true');
+            inspect(r.id,s.id);
+          }));
+        cell.setAttribute('aria-pressed','false');
+        return cell;
+      };
       const selectors=form([field('Yêu cầu','requirementId','',{choices:reqChoices,required:true}),
         field('Tài nguyên','resourceId','',{choices:resChoices,required:true})],'Mở đối chiếu',input=>inspect(input.requirementId,input.resourceId),{success:'Đã mở đối chiếu.'});
       content=el('div',{},panel('Đối chiếu theo yêu cầu',p('Đánh giá tổng thể nằm ở mục Yêu cầu. Các ô trống chưa được đối chiếu.'),
@@ -179,10 +234,13 @@ export async function editor(){
     }
     target.tabIndex=-1;
     target.replaceChildren(content);
+    syncSave();
   }
-  main.replaceChildren(el('div',{class:'title-row'},el('div',{},badge(statuses[data.guide.status]),el('h1',{},data.guide.title)),
-    link('Xem trước',href(paths.preview,{id}),'button secondary')),
-    el('nav',{class:'row','aria-label':'Các mục soạn thảo'},Object.entries(sectionNames).map(([key,title])=>link(title,editorLink(id,key),'button '+(pageSection===key?'':'secondary')))),
+  main.replaceChildren(el('nav',{class:'breadcrumbs','aria-label':'Đường dẫn'},link('Cầu nối của tôi',ownPath),' / Soạn thảo'),
+    el('div',{class:'title-row'},el('div',{},badge(statuses[data.guide.status]),el('h1',{},data.guide.title))),
+    el('nav',{class:'row section-tabs','aria-label':'Các mục soạn thảo'},Object.entries(sectionNames).map(([key,title])=>
+      el('a',{href:editorLink(id,key),class:'button','aria-current':pageSection===key?'page':undefined},title))),
+    el('div',{class:'editor-actions'},actionHint,el('div',{class:'row'},link('Xem trước',href(paths.preview,{id}),'button secondary'),saveAction)),
     notice,target);
   await render();
 }

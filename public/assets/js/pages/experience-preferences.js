@@ -1,5 +1,5 @@
 const key = 'learning-bridge-learner-experience';
-const defaults = { bri:true, reduced:false, music:false, effects:false, musicVolume:18, effectsVolume:26, muted:false, invited:false };
+const defaults = { reduced:false, music:false, effects:false, musicVolume:18, effectsVolume:26, muted:false, invited:false };
 
 export function readPreferences() {
   let stored = {};
