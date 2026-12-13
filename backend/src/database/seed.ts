@@ -29,6 +29,12 @@ export async function seedDatabase(
           ],
         );
       }
+      await connection.execute(
+        "UPDATE game_templates SET status = 'ENABLED', current_schema_version = 2 WHERE engine_key = 'MATCHING' AND current_schema_version = 1",
+      );
+      await connection.execute(
+        "UPDATE game_templates SET status = 'DISABLED' WHERE engine_key IN ('SORTING', 'LISTENING') AND status <> 'DISABLED'",
+      );
       if (demo) await seedDemo(connection);
       await connection.commit();
     } catch (error) {

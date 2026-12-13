@@ -73,7 +73,7 @@ test("MySQL 8.4 physical schema", async (suite) => {
       async () => {
         assert.deepEqual(
           first.map((item) => item.version),
-          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
         );
         assert.ok(first.every((item) => item.status === "applied"));
         const [timestamps] = await admin.query(

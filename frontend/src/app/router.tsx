@@ -1,11 +1,21 @@
+import { LessonStudio } from "../modules/lessons/LessonStudio";
+import { MediaGallery } from "../modules/media/MediaGallery";
+import {
+  MatchingPreviewPage,
+  MatchingPracticePage,
+} from "../modules/matching/MatchingPage";
+import {
+  PatientHub,
+  SpecialistDashboard,
+} from "../modules/specialist/PatientHub";
 import type { RouteObject } from "react-router";
 import { AdminLayout } from "../components/layout/AdminLayout";
-import { ChildLayout } from "../components/layout/ChildLayout";
+import { ChildLearningSpace } from "../modules/sensory/ChildLearningSpace";
+import { SensoryStudio } from "../modules/sensory/SensoryStudio";
 import { ParentLayout } from "../components/layout/ParentLayout";
 import { PublicLayout } from "../components/layout/PublicLayout";
 import { SpecialistLayout } from "../components/layout/SpecialistLayout";
 import {
-  ChildModeGuard,
   GuestOnlyRoute,
   RequireAuth,
   RequireRole,
@@ -14,6 +24,12 @@ import { AuthPage } from "../pages/AuthPage";
 import { AuthenticatedWorkspace } from "../pages/AuthenticatedWorkspace";
 import { HomePage } from "../pages/HomePage";
 import { NotFoundPage } from "../pages/NotFoundPage";
+import { ChildProfilesPage } from "../pages/ChildProfilesPage";
+import { ChildSelectionProvider } from "../modules/children/ChildSelection";
+import {
+  ParentChildRecords,
+  ParentOverview,
+} from "../modules/children/ParentWorkspace";
 
 export const routes: RouteObject[] = [
   {
@@ -40,7 +56,11 @@ export const routes: RouteObject[] = [
     ],
   },
   {
-    element: <RequireAuth />,
+    element: (
+      <ChildSelectionProvider>
+        <RequireAuth />
+      </ChildSelectionProvider>
+    ),
     children: [
       {
         path: "specialist",
@@ -50,10 +70,42 @@ export const routes: RouteObject[] = [
           </RequireRole>
         ),
         children: [
+          { path: "children", element: <ChildProfilesPage specialist /> },
           {
-            index: true,
-            element: <AuthenticatedWorkspace title="Specialist Workspace" />,
+            path: "children/:childId",
+            element: <ChildProfilesPage specialist />,
           },
+          { path: "match-studio", element: <MatchingPreviewPage /> },
+          { path: "patients", element: <PatientHub /> },
+          { path: "patients/:childId", element: <PatientHub /> },
+          { path: "patients/:childId/sensory", element: <SensoryStudio /> },
+          { path: "patients/:childId/lessons", element: <LessonStudio /> },
+          { path: "patients/:childId/media", element: <MediaGallery /> },
+          {
+            path: "patients/:childId/learning-journey",
+            element: <PatientHub section="journey" />,
+          },
+          {
+            path: "patients/:childId/goals",
+            element: <PatientHub section="goals" />,
+          },
+          {
+            path: "patients/:childId/notes",
+            element: <PatientHub section="notes" />,
+          },
+          {
+            path: "patients/:childId/activity",
+            element: <PatientHub section="activity" />,
+          },
+          {
+            path: "invitations",
+            element: <ChildProfilesPage specialist panel="invitations" />,
+          },
+          {
+            path: "access-history",
+            element: <ChildProfilesPage specialist panel="history" />,
+          },
+          { index: true, element: <SpecialistDashboard /> },
         ],
       },
       {
@@ -64,9 +116,35 @@ export const routes: RouteObject[] = [
           </RequireRole>
         ),
         children: [
+          ...(import.meta.env.DEV
+            ? [{ path: "matching-practice", element: <MatchingPracticePage /> }]
+            : []),
+          { path: "children", element: <ChildProfilesPage /> },
+          { path: "children/:childId", element: <ChildProfilesPage /> },
+          {
+            path: "children/:childId/sensory",
+            element: <SensoryStudio parent />,
+          },
+          { path: "children/:childId/media", element: <MediaGallery /> },
+          {
+            path: "children/:childId/assignments",
+            element: <ParentChildRecords section="assignments" />,
+          },
+          {
+            path: "children/:childId/learning-journey",
+            element: <ParentChildRecords section="journey" />,
+          },
+          {
+            path: "children/:childId/notes",
+            element: <ParentChildRecords section="notes" />,
+          },
+          {
+            path: "children/:childId/access",
+            element: <ChildProfilesPage panel="access" />,
+          },
           {
             index: true,
-            element: <AuthenticatedWorkspace title="Parent Workspace" />,
+            element: <ParentOverview />,
           },
         ],
       },
@@ -88,7 +166,9 @@ export const routes: RouteObject[] = [
   },
   {
     path: "child",
-    element: <ChildLayout />,
-    children: [{ index: true, element: <ChildModeGuard /> }],
+    children: [
+      { index: true, element: <ChildLearningSpace /> },
+      { path: "lessons/:assignmentId", element: <ChildLearningSpace /> },
+    ],
   },
 ];

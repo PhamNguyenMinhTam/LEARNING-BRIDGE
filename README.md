@@ -34,7 +34,9 @@ A fixed lesson can limit participation when its content, sensory intensity, or l
 
 ## Development status
 
-Step 04 implements the Phase 1 Database Blueprint v1.0 on MySQL 8.4 with explicit migrations, synthetic seeds, and a database readiness endpoint. Step 05 adds real account registration, login, persistent cookie sessions, role-protected workspaces and child-access policy checks. Child Learning Mode launches and child profile management are deferred.
+Step 04 implements the Phase 1 Database Blueprint v1.0 on MySQL 8.4. Step 05 adds account authentication and record-level authorization. Step 06 adds child profiles, guardian-controlled specialist invitations and revocation, and an account-scoped child selector. Step 07 adds a specialist overview and Patient Hub for authorized profiles, learning goals, educational notes, and activity. See the [Patient Hub API](docs/api/child-profiles-api.md#specialist-workspace-and-patient-hub) and [test report](docs/testing/patient-hub-test-report.md).
+
+Import the [child access and Patient Hub Postman collection](docs/api/postman/mindora-step06.postman_collection.json) and [local environment template](docs/api/postman/mindora-local.postman_environment.json) for API checks. Enter synthetic credentials locally; the files contain no credentials. A specialist's acceptance is followed by a guardian's final approval.
 
 ## Technical stack
 
@@ -118,3 +120,45 @@ Specialist registration creates an application account without professional cred
 - Support independent learning, sensory, and support personalization. Design controls for reduced motion, sensory preferences, and alternative input methods, and provide a dedicated Focus Mode.
 - Build the first MIMO companion around a finite state machine.
 - Record sessions for the Learning Journey and surface relevant updates in the Activity Inbox. Use synthetic data for development and testing.
+
+### Step 08 Match Studio
+
+Step 08 adds a reusable Matching engine. A specialist can preview Animals, Shapes or Colors at http://localhost:5173/specialist/match-studio. Preview runs locally and creates no learning records.
+
+For the assigned practice test, use the local development database and run these commands from the repository root. Configure the ignored backend environment from the MySQL setup above. Set a synthetic `DEMO_AUTH_PASSWORD` before initializing demo sign-ins.
+
+```powershell
+npm.cmd run db:migrate
+npm.cmd run db:seed:demo
+npm.cmd run db:seed:matching-demo
+npm.cmd run db:seed:demo-auth
+npm.cmd run dev
+```
+
+Sign in with `demo.specialist.one@mindora.invalid` for Preview. Pick a lesson, start, try an answer, replay the instruction, request a hint, pause and resume, then finish or restart.
+
+Sign in with `demo.parent.one@mindora.invalid` for the recorded workflow. Open http://localhost:5173/parent/matching-practice, choose **Juniper Example**, select a lesson, then select **Start activity**. Work through the trials and select **Finish activity**, or select **End activity** to retain the results so far. The adult practice test screen is available in development and test. The seed also prepares the three [sensory demonstrations](docs/architecture/child-learning-experience.md#synthetic-demo-profiles).
+
+[Architecture](docs/architecture/match-studio.md) · [API](docs/api/child-profiles-api.md#match-studio) · [Test report](docs/testing/match-studio-test-report.md)
+
+### Step 09 Personal Media and Interactive Lesson Studio
+
+From **Patient Hub**, open an active child's **Media Studio** to upload, preview, tag and archive personal image or PCM WAV assets. Open **Lesson Studio** to build a Matching activity using system or personal assets, preview it, save the draft, publish a version and assign it. Parents can manage media from the child profile and launch assigned versions in **Child Mode**.
+
+### Sensory Studio and Child Learning Space
+
+Apply pending migrations with `npm.cmd run db:migrate` on Windows. From **Patient Hub**, open an active child's **Sensory Studio**, try the settings in the live Matching preview, then select **Save settings**. A linked parent can also open **Sensory settings** on the child profile. Select **Launch Child Mode** on that profile to open assigned activities. Select **Parent sign-in** to exit and authenticate again.
+
+The existing `npm.cmd run db:seed:matching-demo` command prepares three synthetic learning profiles on the local demo schema. See the [experience guide](docs/architecture/child-learning-experience.md) for themes, MIMO and demo profiles, the [API guide](docs/api/lesson-studio-api.md#sensory-profiles-and-child-mode) for authorization and contracts, and the [test report](docs/testing/child-learning-experience-test-report.md) for automated and manual verification.
+
+Uploads use private backend storage configured through `MEDIA_STORAGE_DIR`, `MEDIA_IMAGE_MAX_BYTES` and `MEDIA_AUDIO_MAX_BYTES`. The database stores metadata and references, and assignments pin the version selected at creation. Use synthetic media in local development.
+
+[Step 09 API](docs/api/lesson-studio-api.md) · [Manual verification and test report](docs/testing/lesson-studio-test-report.md)
+
+### Step 11 Parent Workspace and Learning Journey
+
+Open **Parent Overview** and select a child to see assignments, recent practice, educational activity and authorized specialists. **My Children** and **Specialist Access** use the existing guardian workflow. **Assigned Lessons** opens a published Matching version in restricted Child Mode. **Personal Media**, **Sensory Settings** and **Educational Notes** use the same protected child records as Patient Hub.
+
+Parents and linked Specialists can review the same saved practice sessions in **Learning Journey**. Filter by learning goal, lesson or published version. The chart compares recent terminal sessions of one published version. After another browser records practice, use **Refresh results** or revisit the page.
+
+[API and authorization](docs/api/lesson-studio-api.md#parent-workspace-and-learning-journey) · [Metric definitions](docs/database/learning-metrics.md) · [Demo steps and verification](docs/testing/learning-journey-test-report.md)

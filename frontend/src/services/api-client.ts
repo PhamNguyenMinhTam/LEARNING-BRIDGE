@@ -9,6 +9,7 @@ export const apiClient = axios.create({
 });
 
 export const sessionExpired = new EventTarget();
+export const learningExpired = new EventTarget();
 let sessionGeneration = 0;
 export function advanceSessionGeneration() {
   sessionGeneration += 1;
@@ -59,5 +60,10 @@ apiClient.interceptors.response.use(undefined, (error: unknown) => {
   ) {
     sessionExpired.dispatchEvent(new Event("expired"));
   }
+  if (
+    axios.isAxiosError<ApiError>(error) &&
+    error.response?.data?.error?.code === "CHILD_MODE_REQUIRED"
+  )
+    learningExpired.dispatchEvent(new Event("expired"));
   return Promise.reject(error);
 });

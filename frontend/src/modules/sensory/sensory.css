@@ -1,0 +1,305 @@
+.sensory-surface,
+.sensory-theme {
+  --learning-bg: #f5f5f3;
+  --learning-surface: #fff;
+  --learning-ink: #293d46;
+  --learning-accent: #3e5666;
+  --learning-tint: #e8edf0;
+  --learning-border: #9aaab2;
+}
+[data-theme="botanical"] {
+  --learning-bg: #f7f6f0;
+  --learning-tint: #dce9dc;
+  --learning-accent: #345640;
+  --learning-border: #8ba894;
+}
+[data-theme="ocean"] {
+  --learning-bg: #eef6fb;
+  --learning-tint: #d6e9f4;
+  --learning-accent: #285577;
+  --learning-border: #86a5bb;
+}
+[data-theme="lavender"] {
+  --learning-bg: #f5eff9;
+  --learning-tint: #e9dff1;
+  --learning-accent: #5b4075;
+  --learning-border: #a491b7;
+}
+.sensory-surface {
+  color: var(--learning-ink);
+  background-color: var(--learning-bg);
+}
+.sensory-surface[data-decoration="normal"] {
+  background-image:
+    radial-gradient(
+      ellipse at 97% 0%,
+      var(--learning-tint) 0 8%,
+      transparent 24%
+    ),
+    radial-gradient(
+      ellipse at 0% 100%,
+      var(--learning-tint) 0 6%,
+      transparent 20%
+    );
+}
+.sensory-surface .match-sample {
+  background: var(--learning-tint);
+}
+.match-page .sensory-surface button,
+.child-learning button,
+.child-header a {
+  background: var(--learning-surface);
+  color: var(--learning-accent);
+  border-color: var(--learning-border);
+}
+.match-page .sensory-surface button[aria-pressed="true"],
+.match-page .sensory-surface button[data-hint="true"] {
+  background: var(--learning-tint);
+  box-shadow: inset 0 0 0 2px var(--learning-accent);
+}
+.sensory-grid {
+  display: grid;
+  grid-template-columns: minmax(15rem, 0.8fr) minmax(0, 1.4fr);
+  align-items: start;
+  gap: clamp(1rem, 3vw, 2.5rem);
+}
+.sensory-studio {
+  max-width: 76rem;
+}
+.sensory-children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin-block: 1rem 1.75rem;
+}
+.sensory-children [aria-current="page"] {
+  font-weight: 800;
+}
+.sensory-settings {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  border: 1px solid #a8b9ab;
+  border-radius: 1.25rem;
+  padding: 1rem;
+}
+.sensory-settings label {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.sensory-settings input {
+  accent-color: #345640;
+}
+.sensory-settings select,
+.sensory-settings button,
+.sensory-notice button {
+  min-height: 2.75rem;
+  font: inherit;
+}
+.sensory-settings button,
+.sensory-notice button {
+  border-radius: 0.7rem;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid #779481;
+  background: #fff;
+  color: #345640;
+}
+.sensory-settings button:last-child:enabled {
+  background: #345640;
+  color: #fff;
+}
+.sensory-settings button:disabled {
+  opacity: 0.6;
+}
+.sensory-themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 0;
+  padding: 0;
+  gap: 0.4rem;
+}
+.sensory-theme {
+  background: var(--learning-tint);
+  border: 1px solid var(--learning-border);
+  border-radius: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  text-transform: capitalize;
+}
+.sensory-notice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 0.75rem;
+}
+.child-learning {
+  min-height: 100dvh;
+  padding: clamp(1rem, 4vw, 3rem);
+  font-family: Nunito, sans-serif;
+}
+.child-content {
+  max-width: 66rem;
+  margin-inline: auto;
+}
+.child-content h1 {
+  font-size: clamp(2rem, 6vw, 3.7rem);
+  color: var(--learning-accent);
+  overflow-wrap: anywhere;
+}
+.child-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-weight: 800;
+}
+.child-learning button,
+.child-header a {
+  min-height: 3rem;
+  border: 1px solid var(--learning-border);
+  border-radius: 0.9rem;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.child-header a {
+  display: inline-flex;
+  align-items: center;
+}
+.child-activities {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  list-style: none;
+  padding: 0;
+}
+.child-activities a {
+  display: grid;
+  gap: 0.75rem;
+  height: 100%;
+  border: 1px solid var(--learning-border);
+  border-radius: 1.5rem;
+  padding: 1.25rem;
+  background: var(--learning-surface);
+  color: var(--learning-ink);
+  text-decoration: none;
+}
+.child-activities strong {
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.child-activities span {
+  justify-self: start;
+  background: var(--learning-tint);
+  color: var(--learning-accent);
+  border-radius: 0.75rem;
+  padding: 0.5rem 1rem;
+  font-weight: 800;
+}
+.child-activities a:hover {
+  border-color: var(--learning-accent);
+}
+.child-learning :focus-visible,
+.sensory-studio :focus-visible {
+  outline: 3px solid #345640;
+  outline-offset: 3px;
+}
+.mimo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 5.75rem;
+  margin-block: 0.25rem;
+}
+.mimo svg {
+  flex: none;
+  overflow: visible;
+}
+.mimo-dialogue {
+  background: var(--learning-surface);
+  border: 1px solid var(--learning-border);
+  border-radius: 0.9rem;
+  padding: 0.55rem 0.8rem;
+  margin: 0;
+  color: var(--learning-ink);
+}
+.mimo-eyes,
+.mimo-leaf {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+[data-motion="normal"]
+  .mimo:is([data-state="IDLE"], [data-state="WELCOME"])
+  .mimo-body {
+  animation: mimo-float 3s ease-in-out 2;
+}
+[data-motion="normal"]
+  .mimo:is([data-state="IDLE"], [data-state="WELCOME"])
+  .mimo-eyes {
+  animation: mimo-blink 3s ease-in-out 2;
+}
+[data-motion="normal"]
+  .mimo:is(
+    [data-state="GUIDING"],
+    [data-state="HELPING"],
+    [data-state="FEEDBACK"]
+  )
+  .mimo-body {
+  animation: mimo-float 0.48s ease-out;
+}
+[data-motion="normal"] .mimo[data-state="HELPING"] .mimo-leaf {
+  animation: mimo-leaf 0.6s ease-out;
+}
+[data-motion="normal"] .child-content > .mimo > svg {
+  transition: transform 0.35s ease-out;
+}
+[data-motion="normal"] .child-content > .mimo[data-state="WELCOME"] > svg {
+  transform: translateX(0.5rem);
+}
+[data-motion="normal"] .mimo-dialogue {
+  animation: mimo-in 0.3s ease-out;
+}
+[data-motion="reduced"] .mimo-dialogue {
+  animation: mimo-in 0.15s ease-out;
+}
+@keyframes mimo-float {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes mimo-blink {
+  90% {
+    transform: scaleY(0.14);
+  }
+}
+@keyframes mimo-leaf {
+  50% {
+    transform: rotate(12deg);
+  }
+}
+@keyframes mimo-in {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sensory-surface[data-motion] .mimo *,
+  .sensory-surface[data-motion] .mimo-dialogue {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+@media (max-width: 53rem) {
+  .sensory-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

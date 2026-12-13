@@ -1,0 +1,1 @@
+ALTER TABLE auth_sessions ADD COLUMN learning_child_id BIGINT UNSIGNED NULL DEFAULT NULL;

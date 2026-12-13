@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act } from "react";
+import { transferableAbortController } from "node:util";
 import { createRoot, type Root } from "react-dom/client";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -24,6 +25,14 @@ let container: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  vi.stubGlobal(
+    "AbortController",
+    class {
+      constructor() {
+        return transferableAbortController();
+      }
+    },
+  );
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   container = document.createElement("div");
   document.body.append(container);
@@ -34,6 +43,7 @@ afterEach(async () => {
   await act(async () => root.unmount());
   container.remove();
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
 async function renderAt(path: string) {

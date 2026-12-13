@@ -1,0 +1,102 @@
+.parent-workspace {
+  min-height: 100vh;
+  background: #f7f6f0;
+  color: #293d46;
+}
+
+.parent-header,
+.parent-panel,
+.parent-workspace main > .workspace-card {
+  width: min(72rem, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.parent-header {
+  display: grid;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid #b9cdb9;
+}
+
+.parent-account,
+.parent-header nav,
+.journey-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+}
+
+.parent-account .wordmark {
+  margin-right: auto;
+}
+.parent-header nav a {
+  padding: 0.35rem 0.55rem;
+}
+.parent-header nav a[aria-current="page"] {
+  background: #b9cdb9;
+  border-radius: 0.4rem;
+  color: #293d46;
+}
+
+.parent-child,
+.journey-actions label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.parent-panel {
+  padding-block: 1.5rem 3rem;
+}
+
+.parent-overview-grid,
+.journey-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+
+.parent-overview-grid > *,
+.journey-metrics > *,
+.journey-chart {
+  border: 1px solid #b9cdb9;
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1rem;
+  min-width: 0;
+}
+
+.parent-overview-grid button {
+  margin-right: 0.75rem;
+}
+.parent-assignment-list {
+  list-style: none;
+  padding: 0;
+}
+.journey-actions {
+  margin-block: 0.75rem;
+}
+.journey-metrics dd {
+  margin: 0.25rem 0 0;
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+.journey-chart-row {
+  display: grid;
+  gap: 0.65rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  margin-block: 0.75rem;
+}
+.journey-bar {
+  height: 0.5rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background: #e8ede7;
+}
+.journey-bar span {
+  display: block;
+  height: 100%;
+  background: #345640;
+}

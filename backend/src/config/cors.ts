@@ -5,6 +5,6 @@ export function configureCors(frontendOrigin: string) {
     origin: (origin, done) => done(null, origin === frontendOrigin),
     credentials: true,
     methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE"],
-    allowedHeaders: ["Content-Type", "X-CSRF-Token"],
+    allowedHeaders: ["Content-Type", "X-CSRF-Token", "X-Media-Metadata"],
   });
 }

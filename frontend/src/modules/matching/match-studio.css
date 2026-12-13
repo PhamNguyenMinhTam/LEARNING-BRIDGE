@@ -1,0 +1,115 @@
+.match-page {
+  display: grid;
+  gap: 1rem;
+  max-width: 58rem;
+}
+.match-page label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+.match-studio {
+  background: var(--surface, #fffefa);
+  border: 1px solid #b9c7bb;
+  border-radius: 1.25rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+  color: #23392c;
+}
+.match-studio[data-contrast="high"] {
+  color: #112017;
+  border-color: currentColor;
+}
+.match-studio h2 {
+  margin-top: 0;
+}
+.match-studio :focus-visible,
+.match-page :focus-visible {
+  outline: 3px solid #22563e;
+  outline-offset: 4px;
+}
+.match-progress {
+  color: #435948;
+}
+.match-sample {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  background: #edf4ec;
+  padding: 1.25rem;
+  border-radius: 0.85rem;
+}
+.match-stimulus {
+  display: block;
+  width: calc(4.5rem * var(--match-scale, 1));
+  height: calc(4.5rem * var(--match-scale, 1));
+  object-fit: contain;
+}
+.match-shape {
+  background: #315c48;
+}
+.match-circle {
+  border-radius: 50%;
+}
+.match-triangle {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.match-color {
+  border-radius: 0.7rem;
+  border: 1px solid #273b2c;
+}
+.match-red {
+  background: #d63b42;
+}
+.match-blue {
+  background: #2670cc;
+}
+.match-yellow {
+  background: #ffd74c;
+}
+.match-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.match-page button,
+.match-page select {
+  min-height: 3rem;
+  padding: 0.65rem 1rem;
+  border: 1px solid #839b89;
+  border-radius: 0.65rem;
+  background: #fffefa;
+  color: #23392c;
+  font: inherit;
+  cursor: pointer;
+}
+.match-page button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+.match-options button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.45rem;
+  min-height: 7rem;
+  overflow-wrap: anywhere;
+}
+.match-page button[aria-pressed="true"],
+.match-options button[data-hint="true"] {
+  background: #dfede1;
+  box-shadow: inset 0 0 0 2px #3c694e;
+}
+.match-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.match-feedback {
+  min-height: 1.5em;
+  margin-block: 0.65rem;
+  font-weight: 600;
+}

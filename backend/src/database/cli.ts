@@ -25,6 +25,14 @@ try {
         await seedDatabase(connection, database, command === "seed-demo");
         console.info("Seed completed for " + database + ".");
         break;
+      case "seed-matching-demo": {
+        const { seedMatchingDemo } = await import("./matching-demo.js");
+        await seedMatchingDemo(connection, database);
+        console.info(
+          "Match Studio demo assignments initialized for " + database + ".",
+        );
+        break;
+      }
       case "seed-demo-auth": {
         const { enableDemoAuth } = await import("./demo-auth.js");
         await enableDemoAuth(

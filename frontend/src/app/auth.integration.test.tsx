@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url":"http://localhost:5185"}
 import { once } from "node:events";
+import { transferableAbortController } from "node:util";
 import { randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { config } from "dotenv";
@@ -18,6 +19,14 @@ import { inTransaction } from "../../../backend/src/database/transaction";
 it.skipIf(process.env.RUN_AUTH_DB_TESTS !== "1")(
   "registers, logs in, reloads a role workspace and logs out through real Axios, Express and MySQL",
   async () => {
+    vi.stubGlobal(
+      "AbortController",
+      class {
+        constructor() {
+          return transferableAbortController();
+        }
+      },
+    );
     const source: NodeJS.ProcessEnv = {};
     config({
       path: resolve("backend/.env.test"),
@@ -104,7 +113,7 @@ it.skipIf(process.env.RUN_AUTH_DB_TESTS !== "1")(
       field("email").value = email;
       field("password").value = password;
       await submit();
-      await heading("Parent Workspace");
+      await heading("Parent overview");
       expect(container.textContent).toContain("Synthetic Browser User");
 
       await act(async () =>
@@ -114,11 +123,11 @@ it.skipIf(process.env.RUN_AUTH_DB_TESTS !== "1")(
           </AuthProvider>,
         ),
       );
-      await heading("Parent Workspace");
+      await heading("Parent overview");
       await act(async () => {
         await router.navigate("/admin");
       });
-      await heading("Parent Workspace");
+      await heading("Parent overview");
       expect(router.state.location.pathname).toBe("/parent");
 
       await act(async () => container.querySelector("button")!.click());
@@ -132,6 +141,7 @@ it.skipIf(process.env.RUN_AUTH_DB_TESTS !== "1")(
       await act(async () => root.unmount());
       container.remove();
       vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
       try {
         if (server)
           await new Promise<void>((resolve, reject) =>

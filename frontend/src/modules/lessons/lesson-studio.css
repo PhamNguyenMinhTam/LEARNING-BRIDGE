@@ -1,0 +1,120 @@
+.lesson-studio {
+  background: #f7f6f0;
+  color: #293d46;
+  border-radius: 1rem;
+  padding: clamp(0.75rem, 2vw, 1.5rem);
+}
+.lesson-studio section {
+  min-width: 0;
+}
+.lesson-studio a {
+  color: #345640;
+  text-decoration: underline;
+}
+.lesson-studio h1,
+.lesson-studio h2 {
+  color: #345640;
+  margin-block: 0.5rem;
+}
+.lesson-studio label {
+  display: grid;
+  gap: 0.25rem;
+  margin-block: 0.5rem;
+}
+.lesson-studio label:has(input[type="radio"], input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+}
+.lesson-studio
+  :is(input:not([type="radio"], [type="checkbox"]), select, textarea) {
+  width: 100%;
+  border: 1px solid #345640;
+  border-radius: 0.35rem;
+  background: white;
+  padding: 0.4rem;
+}
+.lesson-studio button {
+  background: #345640;
+  color: white;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.7rem;
+}
+.lesson-studio button:disabled {
+  opacity: 0.55;
+}
+.lesson-studio :focus-visible {
+  outline: 3px solid #527a9a;
+  outline-offset: 3px;
+}
+.lesson-studio fieldset {
+  border: 1px solid #b9cdb9;
+  padding: 0.65rem;
+  margin-block: 0.65rem;
+  min-width: 0;
+}
+.lesson-studio legend {
+  font-weight: 700;
+}
+.lesson-studio form {
+  max-width: 36rem;
+}
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+.studio-columns {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) minmax(16rem, 1.6fr) minmax(
+      15rem,
+      1.25fr
+    );
+  gap: 0.75rem;
+}
+.studio-columns > section,
+.studio-gallery > li {
+  background: white;
+  padding: 0.65rem;
+  border-radius: 0.75rem;
+  border: 1px solid #b9cdb9;
+}
+.studio-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+.studio-gallery > li {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  overflow-wrap: anywhere;
+}
+.studio-gallery img {
+  height: 4rem;
+  object-fit: contain;
+}
+.studio-gallery audio {
+  width: 100%;
+  min-width: 0;
+}
+.studio-panel-switch {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .studio-panel-switch {
+    display: flex;
+  }
+  .studio-panel-switch [aria-pressed="true"] {
+    background: #293d46;
+  }
+  .studio-columns {
+    display: block;
+  }
+  .studio-columns > section[data-visible="false"] {
+    display: none;
+  }
+}

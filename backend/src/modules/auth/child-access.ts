@@ -11,8 +11,10 @@ const operationRules = {
   revokeSpecialist: { guardian: true, specialist: false, archived: false },
   manageSensory: { guardian: true, specialist: true, archived: false },
   startChildMode: { guardian: true, specialist: false, archived: false },
+  managePrivateMedia: { guardian: true, specialist: true, archived: false },
   readPrivateMedia: { guardian: true, specialist: true, archived: false },
   guardianAuthority: { guardian: true, specialist: false, archived: false },
+  writeEducationalNote: { guardian: true, specialist: true, archived: false },
   specialistAccess: { guardian: false, specialist: true, archived: false },
 } as const;
 

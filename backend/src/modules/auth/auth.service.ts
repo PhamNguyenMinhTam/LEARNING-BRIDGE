@@ -23,6 +23,8 @@ const digest = (token: string) => createHash("sha256").update(token).digest();
 export interface AuthContext {
   user: PublicUser;
   sessionId: string;
+  learningChildId?: string;
+  expiresAt?: Date;
 }
 
 export async function revokeUserSessions(
@@ -115,42 +117,83 @@ export function createAuthService(pool: Pool, config: AuthConfig) {
       return { token, user };
     },
 
-    async resolve(token: string): Promise<AuthContext | undefined> {
-      const parameters = [digest(token), -config.idleSeconds];
-      const result = await query<ResultSetHeader>(
-        pool,
+    async launchChildMode(
+      connection: PoolConnection,
+      previous: string,
+      child: string,
+      userId: string,
+    ) {
+      const token = randomBytes(32).toString("base64url");
+      const [result] = await connection.execute<ResultSetHeader>(
         `UPDATE auth_sessions s JOIN users u ON u.id = s.user_id
-         SET s.last_active_at = GREATEST(s.last_active_at, CURRENT_TIMESTAMP(6)) WHERE s.token_digest = ? AND ${eligible}`,
-        parameters,
+         SET s.token_digest = ?, s.learning_child_id = ?, s.expires_at = LEAST(s.expires_at, TIMESTAMPADD(HOUR, 2, CURRENT_TIMESTAMP(6)))
+         WHERE s.user_id = ? AND s.token_digest = ? AND s.learning_child_id IS NULL AND ${eligible}`,
+        [digest(token), child, userId, digest(previous), -config.idleSeconds],
       );
-      if (!result.affectedRows) return;
-      const [row] = await query<(UserRow & { sessionId: string })[]>(
-        pool,
-        `SELECT ${publicFields}, CAST(s.id AS CHAR) AS sessionId
-         FROM auth_sessions s JOIN users u ON u.id = s.user_id
-         WHERE s.token_digest = ? AND ${eligible}`,
-        parameters,
-      );
-      if (row) return { user: publicUser(row), sessionId: row.sessionId };
+      return result.affectedRows ? token : undefined;
     },
 
-    async logout(token: string) {
-      await inTransaction(pool, async (connection) => {
+    async resolve(
+      token: string,
+      learning = false,
+      touch = true,
+    ): Promise<AuthContext | undefined> {
+      const scope = learning
+        ? "s.learning_child_id IS NOT NULL"
+        : "s.learning_child_id IS NULL";
+      const parameters = [digest(token), -config.idleSeconds];
+      if (touch) {
+        const result = await query<ResultSetHeader>(
+          pool,
+          `UPDATE auth_sessions s JOIN users u ON u.id = s.user_id
+         SET s.last_active_at = GREATEST(s.last_active_at, CURRENT_TIMESTAMP(6)) WHERE s.token_digest = ? AND ${scope} AND ${eligible}`,
+          parameters,
+        );
+        if (!result.affectedRows) return;
+      }
+      const [row] = await query<
+        (UserRow & {
+          sessionId: string;
+          learningChildId: string | null;
+          expiresAt: string;
+        })[]
+      >(
+        pool,
+        `SELECT ${publicFields}, CAST(s.id AS CHAR) AS sessionId, CAST(s.learning_child_id AS CHAR) AS learningChildId, UNIX_TIMESTAMP(s.expires_at) * 1000 AS expiresAt
+         FROM auth_sessions s JOIN users u ON u.id = s.user_id
+         WHERE s.token_digest = ? AND ${scope} AND ${eligible}`,
+        parameters,
+      );
+      if (row)
+        return {
+          user: publicUser(row),
+          sessionId: row.sessionId,
+          learningChildId: row.learningChildId ?? undefined,
+          expiresAt: new Date(Number(row.expiresAt)),
+        };
+    },
+
+    async logout(token: string, learningOnly = false) {
+      const scope = learningOnly ? " AND learning_child_id IS NOT NULL" : "";
+      return inTransaction(pool, async (connection) => {
         const [rows] = await connection.execute<UserRow[]>(
-          "SELECT CAST(user_id AS CHAR) AS id FROM auth_sessions WHERE token_digest = ? AND revoked_at IS NULL",
+          "SELECT CAST(user_id AS CHAR) AS id FROM auth_sessions WHERE token_digest = ?" +
+            scope,
           [digest(token)],
         );
-        if (!rows[0]) return;
+        if (!rows[0]) return false;
         await connection.execute(
           "SELECT id FROM users WHERE id = ? FOR UPDATE",
           [rows[0].id],
         );
         const [result] = await connection.execute<ResultSetHeader>(
-          "UPDATE auth_sessions SET revoked_at = CURRENT_TIMESTAMP(6) WHERE token_digest = ? AND revoked_at IS NULL",
+          "UPDATE auth_sessions SET revoked_at = CURRENT_TIMESTAMP(6) WHERE token_digest = ? AND revoked_at IS NULL" +
+            scope,
           [digest(token)],
         );
         if (result.affectedRows)
           await audit(connection, rows[0].id, "AUTH_LOGOUT");
+        return true;
       });
     },
 

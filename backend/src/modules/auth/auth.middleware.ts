@@ -105,7 +105,27 @@ export function createAuthMiddleware(
     if (!request.auth) throw unauthenticated();
     next();
   };
+  const learningAccess =
+    (allowAdult = false, touch = true): RequestHandler =>
+    async (req, res, next) => {
+      res.set("Cache-Control", "no-store");
+      const token = sessionToken(req);
+      req.auth =
+        token && service
+          ? await service.resolve(token, true, touch)
+          : undefined;
+      if (!req.auth?.learningChildId && allowAdult)
+        return requireAuthentication(req, res, next);
+      if (!req.auth?.learningChildId)
+        throw new AuthError(
+          401,
+          "CHILD_MODE_REQUIRED",
+          "Launch learning from the parent workspace.",
+        );
+      next();
+    };
   return {
+    learningAccess,
     bootstrap,
     protectWrites,
     requireAuthentication,
